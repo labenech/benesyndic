@@ -4,7 +4,7 @@ const dire = etape => postMessage({etape});
 let repondre;
 
 async function demarrer({version, racine}) {
-  dire("Chargement de Python (environ 6 Mo la première fois)…");
+  dire("Chargement de Python (environ 7 Mo la première fois)…");
   const dossier = new URL(`pyodide/${version}/`, location.href).href;
   const {loadPyodide} = await import(`${dossier}pyodide.mjs`);
   const [py, app] = await Promise.all([
