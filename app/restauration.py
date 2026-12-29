@@ -11,6 +11,8 @@ import tempfile
 
 import base
 import configuration
+import courriers
+import factures
 from metier import Erreur, lignes, un
 
 NOM = re.compile(r"syndic-(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)(\d\d)-(.+)\.sqlite")
@@ -143,10 +145,15 @@ def _alertes(db, avant):
             "Une copropriété du même nom est déjà dans BénéSyndic. Pour revenir en arrière, ouvrez-la et utilisez « Sauvegardes » : ici, une seconde copropriété serait créée."
         )
     fichiers = [x["fichier"] for x in lignes(db, "SELECT fichier FROM facture")]
-    absents = sum(not os.path.isfile(os.path.join(base.dossier(), "factures", *f.split("/"))) for f in fichiers)
+    absents = sum(not factures.emplacement(f) for f in fichiers)
     if absents:
         r.append(
             f"{absents} facture{'s' if absents > 1 else ''} PDF manque{'nt' if absents > 1 else ''} sur ce PC. Les sauvegardes ne contiennent pas les PDF : recopiez le dossier « factures » dans {base.dossier()}."
+        )
+    sans_pdf = courriers.absents(db)
+    if sans_pdf:
+        r.append(
+            f"Les courriers PDF de {sans_pdf} envoi{'s' if sans_pdf > 1 else ''} (appels, répartitions ou relances) ne sont pas sur ce PC. Recopiez le dossier « documents » dans {base.dossier()}. Sinon, BénéSyndic peut les créer à nouveau, avec les coordonnées d'aujourd'hui."
         )
     return r
 

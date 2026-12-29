@@ -93,6 +93,38 @@ class TestAppels(Copropriete):
         self.assertEqual(m.appels_sautes(db, m.exiger_ouvert(db, "2030-10-01"))[0], [4, 7])
         self.assertEqual(total(m.preparer_appel(db, "2030-04-01", "budget", compte_credit="701001")), 5000)
 
+    def test_total_des_appels_au_centime(self):
+        """Les échéances d'une année redonnent exactement le budget, même après un appel sauté."""
+        db = self.db
+        for montant, parts in (
+            (10002, {1: 25, 4: 25, 7: 25, 10: 25}),
+            (12345, {1: 33.33, 5: 33.33, 9: 33.34}),
+            (99999, {k: 100 / 12 for k in range(1, 13)}),
+        ):
+            for saute in (None, sorted(parts)[1]):
+                with self.subTest(montant=montant, saute=saute):
+                    db.execute("SAVEPOINT essai")
+                    db.execute("UPDATE budget SET montant=?", (montant,))
+                    db.execute("DELETE FROM echeance")
+                    db.executemany("INSERT INTO echeance VALUES(2030,?,?)", parts.items())
+                    prevu = m.plan_appels(db, 2030)["lignes"][0]["mois"]
+                    self.assertEqual(sum(prevu.values()), montant)
+                    for k in sorted(set(parts) - {saute}):
+                        a = m.valider_appel(db, f"2030-{k:02}-01", "budget", f"A{k}", "701001", rattraper=True)
+                        if not saute:
+                            appele = m.un(db, "SELECT sum(montant) FROM appel_ligne WHERE appel=?", a)
+                            self.assertEqual(appele, prevu[k])
+                    self.assertEqual(m.un(db, "SELECT sum(credit) FROM ecriture WHERE compte='701001'"), montant)
+                    db.execute("ROLLBACK TO essai")
+                    db.execute("RELEASE essai")
+
+    def test_copie_du_budget_au_centime(self):
+        db = self.db
+        for montant, hausse, attendu in ((12345, 0, 12345), (12345, 2, 12592), (20000, 1.3, 20260), (10000, -5, 9500)):
+            db.execute("UPDATE budget SET montant=? WHERE annee=2030", (montant,))
+            budgets.post_copier_budget(db, dict(source=2030, cible=2031, hausse=hausse))
+            self.assertEqual(m.un(db, "SELECT montant FROM budget WHERE annee=2031"), attendu)
+
     def test_impayes_plus_ancien_d_abord(self):
         m.valider_appel(self.db, "2030-01-01", "budget", "A1", "701001")
         m.valider_appel(self.db, "2030-07-01", "budget", "A2", "701001")

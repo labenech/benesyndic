@@ -11,8 +11,16 @@ from web import assemblees, banque, budgets, coproprietes, envois, exercices, fi
 
 
 def _fonctions(prefixe, *modules):
-    """{nom: fonction} de toutes les fonctions des modules qui commencent par ce préfixe."""
-    return {k[len(prefixe) :]: f for x in modules for k, f in vars(x).items() if k.startswith(prefixe)}
+    """{nom: fonction} de toutes les fonctions des modules qui commencent par ce préfixe.
+
+    Deux fonctions du même nom empêchent l'application de démarrer : l'une cacherait l'autre sans bruit.
+    """
+    res = {}
+    for x in modules:
+        for k, f in vars(x).items():
+            if k.startswith(prefixe) and res.setdefault(k[len(prefixe) :], f) is not f:
+                raise RuntimeError(f"Deux fonctions s'appellent {k} : renommez celle de {x.__name__}.")
+    return res
 
 
 LECTURE = {k.replace("grand_livre", "grand-livre"): f for k, f in _fonctions("api_", lectures).items()}

@@ -19,6 +19,7 @@ import tempfile
 import base
 import courriel
 import documents
+import factures
 import metier as m
 from metier import Erreur, lignes, un
 from releves import majuscules
@@ -452,10 +453,8 @@ def ranger(db, rendre, imprimer, maximum=6):
         copies, pdf = [d for d in a_faire if "facture" in d], [d for d in a_faire if "doc" in d]
         manquantes = 0
         for d in copies:
-            source = os.path.join(
-                base.dossier(), "factures", *un(db, "SELECT fichier FROM facture WHERE id=?", d["facture"]).split("/")
-            )
-            if os.path.isfile(source):
+            source = factures.emplacement(un(db, "SELECT fichier FROM facture WHERE id=?", d["facture"]))
+            if source:
                 _deposer(db, racine, d, source)
             else:
                 manquantes += 1

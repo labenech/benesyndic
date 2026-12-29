@@ -7,7 +7,7 @@ import os
 import re
 import sqlite3
 
-VERSION = "2.0.1"  # affichée dans le menu ; à augmenter à chaque livraison
+VERSION = "2.1"  # affichée dans le menu ; à augmenter à chaque livraison
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DONNEES = os.environ.get("SYNDIC_DONNEES") or os.path.join(RACINE, "donnees")
 
@@ -388,11 +388,23 @@ def creer(chemin):
     return db
 
 
+def _nom_libre(d, motif):
+    """Réserve le nom d'une nouvelle copie : deux copies faites dans la même seconde ne se remplacent jamais."""
+    quand = datetime.datetime.now()
+    while True:
+        nom = f"syndic-{quand:%Y%m%d-%H%M%S}-{motif}.sqlite"
+        try:
+            open(os.path.join(d, nom), "xb").close()
+            return nom
+        except FileExistsError:
+            quand += datetime.timedelta(seconds=1)
+
+
 def sauvegarder(motif, garder=60):
     """Copie cohérente de la base, même si elle est en cours d'utilisation."""
     d = sauvegardes()
     os.makedirs(d, exist_ok=True)
-    nom = f"syndic-{datetime.datetime.now():%Y%m%d-%H%M%S}-{motif}.sqlite"
+    nom = _nom_libre(d, motif)
     chemin = os.path.join(d, nom)
     src, dst = sqlite3.connect(fichier()), sqlite3.connect(chemin)
     with dst:

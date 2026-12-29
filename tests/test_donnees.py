@@ -15,12 +15,14 @@ import base
 import configuration
 import creation
 import documents
+import factures
 import metier as m
 import modifications
 import releves
+import restauration
 import utilitaires
 from comptabilite import outils
-from web import lectures
+from web import evolution, lectures
 
 
 class TestDonnees(Copropriete):
@@ -560,3 +562,56 @@ class TestDonnees(Copropriete):
                 self.assertEqual(appel("/c/2/api/etat")[1]["parametres"]["immeuble"], "Vieille")
             finally:
                 arreter()
+
+    def test_deux_copies_dans_la_meme_seconde(self):
+        """Chaque copie garde son contenu, et les deux figurent dans la liste."""
+        db, _ = self._exemple()
+        noms = []
+        for i in range(3):
+            db.execute("INSERT OR REPLACE INTO parametre VALUES('essai_copie',?)", (str(i),))
+            noms.append(base.sauvegarder("avant-utilitaires"))
+        self.assertEqual(len(set(noms)), 3)
+        self.assertLessEqual(set(noms), {x["nom"] for x in restauration.liste()})
+        for i, nom in enumerate(noms):
+            x = sqlite3.connect(os.path.join(base.sauvegardes(), nom))
+            self.assertEqual(x.execute("SELECT valeur FROM parametre WHERE nom='essai_copie'").fetchone(), (str(i),))
+            x.close()
+
+    def test_sauvegarde_truquee(self):
+        """Un nom de fichier qui sort de ses dossiers n'est ni ouvert, ni copié."""
+        db, _ = self._exemple()
+        self.assertIsNotNone(factures.emplacement("2030/f.pdf"))
+        dehors = os.path.join(base.DONNEES, "secret.pdf")
+        pathlib.Path(dehors).write_text("%PDF hors du dossier", encoding="utf-8")
+        relatif = os.path.relpath(dehors, os.path.join(base.dossier(), "factures"))
+        for faux in (relatif, relatif.replace(os.sep, "/"), dehors, dehors.replace(os.sep, "/"), "..", "", "2030/"):
+            with self.subTest(faux=faux):
+                self.assertIsNone(factures.emplacement(faux))
+        db.execute("UPDATE facture SET fichier=?", (relatif.replace(os.sep, "/"),))
+        ident = m.un(db, "SELECT id FROM facture")
+        self.assertRaisesRegex(m.Erreur, "introuvable", factures.ouvrir, db, ident)
+
+    def test_courriers_absents_signales(self):
+        """Avant de recharger une sauvegarde, les courriers dont les PDF manquent sont annoncés, comme les factures."""
+        db, _ = self._exemple()
+        annee = m.un(db, "SELECT max(annee) FROM exercice")
+        db.execute("INSERT INTO courriers(annee,dossier,le) VALUES(?,'2030/Répartition','2030-12-31')", (annee,))
+        alertes = lambda: " ".join(
+            restauration.apercu(dict(nom=base.sauvegarder("manuelle")), evolution.evoluer)["alertes"]
+        )
+        self.assertIn("courriers PDF de 1 envoi ", alertes())
+        os.makedirs(os.path.join(base.dossier(), "documents", "2030", "Répartition"))
+        self.assertNotIn("courriers PDF", alertes())
+        db.execute("UPDATE courriers SET dossier='../../ailleurs'")
+        self.assertRaisesRegex(m.Erreur, "pas fiables", alertes)
+
+    def test_avances_non_reprises_signalees(self):
+        """Un échec de reprise s'affiche sur le tableau de bord, et disparaît quand un nouvel essai réussit."""
+        db = self.db
+        self.addCleanup(evolution.ECHECS.clear)
+        db.execute("INSERT INTO parametre VALUES('avance_fixe','abc'),('avance_fixe_cle','1')")
+        evolution.evoluer_et_signaler(db)
+        self.assertIn("avances de trésorerie", " ".join(lectures.api_etat(db, {})["avis"]))
+        db.execute("UPDATE parametre SET valeur='900' WHERE nom='avance_fixe'")
+        evolution.evoluer_et_signaler(db)
+        self.assertEqual(lectures.api_etat(db, {})["avis"], [])

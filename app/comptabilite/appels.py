@@ -63,6 +63,20 @@ def fonds_votes(db, date, choix=None):
     return res
 
 
+def part_budget(ex, prevus, montant, mois):
+    """Part d'un montant de budget appelée ce mois-ci.
+
+    C'est la différence entre deux cumuls arrondis, et non un arrondi par échéance : le total de l'année est donc
+    exactement le budget, sans centime perdu ni ajouté.
+    """
+    if not prevus.get(mois):
+        return 0
+    rang = rang_mois(ex, mois)
+    # Même calcul des deux côtés, sans les décimales parasites des sommes de pourcentages.
+    cumul = lambda limite: round(sum(p for k, p in prevus.items() if rang_mois(ex, k) < limite), 6)
+    return round(montant * cumul(rang + 1) / 100) - round(montant * cumul(rang) / 100)
+
+
 def plan_appels(db, annee):
     """Budget de l'année par type d'appel et par clé, avec ce qui est appelé et ce qui reste prévu à chaque
     échéance du calendrier.
@@ -72,9 +86,8 @@ def plan_appels(db, annee):
         d = un(db, "SELECT debut FROM exercice ORDER BY annee DESC LIMIT 1")
         debut = f"{annee}{d[4:]}"
         ex = dict(annee=annee, debut=debut, fin=fin_exercice(debut))
-    echeances = [
-        dict(mois=k, pourcent=v) for k, v in sorted(calendrier(db, annee).items(), key=lambda x: rang_mois(ex, x[0]))
-    ]
+    prevus = calendrier(db, annee)
+    echeances = [dict(mois=k, pourcent=v) for k, v in sorted(prevus.items(), key=lambda x: rang_mois(ex, x[0]))]
     appels = lignes(
         db,
         """SELECT CASE WHEN compte LIKE '105%' THEN 'fonds' ELSE 'budget' END type, cle, CAST(substr(date,6,2) AS INTEGER) mois, sum(credit-debit) m
@@ -106,7 +119,7 @@ def plan_appels(db, annee):
                 mois[e["mois"]] = siens.get(e["mois"], 0)
             else:  # même calcul que l'appel lui-même : le fonds de travaux rattrape ce qui manque
                 mois[e["mois"]] = (
-                    round(vote * e["pourcent"] / 100)
+                    part_budget(ex, prevus, vote, e["mois"])
                     if type_ == "budget"
                     else max(round(vote * cumul / 100) - cumule, 0)
                 )
@@ -151,8 +164,8 @@ def appels_sautes(db, ex, mois=None):
         if sautes
         else []
     ):
-        normal = sum(round(r["m"] * prevus.get(x, 0) / 100) for x in faits)
-        reste = sum(round(r["m"] * prevus[x] / 100) for x in sautes) - max(deja[r["cle"]] - normal, 0)
+        part = lambda mois: part_budget(ex, prevus, r["m"], mois)
+        reste = sum(map(part, sautes)) - max(deja[r["cle"]] - sum(map(part, faits)), 0)
         if reste > 0:
             manque[r["cle"]] = reste
     return sautes, manque if sum(manque.values()) > 100 else {}  # quelques centimes d'arrondi ne sont pas un oubli
@@ -196,8 +209,7 @@ def preparer_appel(db, date, nature, postes=None, compte_credit="", fonds=None, 
             raise Erreur(
                 f"Le calendrier des appels {ex['annee']} n'est pas défini : définissez-le avant de préparer cet appel."
             )
-        pct = prevus.get(mois, 0)
-        if not pct:
+        if not prevus.get(mois):
             raise Erreur(f"Aucun appel sur budget n'est prévu pour ce mois dans le calendrier {ex['annee']}.")
         if un(
             db,
@@ -215,7 +227,7 @@ def preparer_appel(db, date, nature, postes=None, compte_credit="", fonds=None, 
             "SELECT cle, sum(montant) m FROM budget WHERE annee=? AND compte NOT LIKE '105%' GROUP BY cle",
             ex["annee"],
         ):
-            parts[compte_credit, r["cle"]] += round(r["m"] * pct / 100)
+            parts[compte_credit, r["cle"]] += part_budget(ex, prevus, r["m"], mois)
         if mois in appels_rattrapes(db, ex):
             raise Erreur("La part de ce mois a déjà été ajoutée à un appel suivant.")
         if rattraper:

@@ -17,6 +17,7 @@ import zipfile
 
 import base
 import etat_date
+import factures
 import metier as m
 import releves
 from documents import entete, feuille, fr, h, ou_vide, page, params, table
@@ -962,9 +963,8 @@ def _documentation(fichiers, annees):
 
 def _factures(db, debut, fin):
     """Factures PDF jointes au dossier."""
-    dossier = os.path.join(base.dossier(), "factures")
     return [
-        f | dict(source=os.path.join(dossier, *f["fichier"].split("/")))
+        f | dict(source=factures.emplacement(f["fichier"]) or "")
         for f in lignes(
             db,
             """SELECT f.fichier, min(e.date) date, x.annee FROM facture f JOIN ecriture e ON e.piece=f.piece
