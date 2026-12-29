@@ -71,7 +71,7 @@ Après l'assemblée, revenez dans **Contrôle des exercices** et cliquez sur **C
 
 ![Le bloc pour approuver les comptes](images/comptes-approuves.png)
 
-En cas d'erreur, **Annuler l'approbation** retire ce verrou.
+En cas d'erreur, **Annuler l'approbation** retire ce verrou. Dans la liste des exercices, un exercice approuvé n'affiche plus d'écart : son contrôle est terminé.
 
 **Un lot a été vendu entre la fin de l'année et l'assemblée ?** La page propose alors une écriture entre le vendeur et l'acquéreur. Elle est expliquée au chapitre 10.6.
 
@@ -80,7 +80,7 @@ En cas d'erreur, **Annuler l'approbation** retire ce verrou.
 Page **Budgets**.
 
 1. Dans **Préparer un budget à partir d'un autre**, choisissez l'année à copier, l'année d'arrivée et une hausse éventuelle en pourcentage, puis cliquez sur **Copier**.
-2. Ajustez chaque ligne pour qu'elle soit celle votée par l'assemblée.
+2. Ajustez chaque ligne pour qu'elle soit celle votée par l'assemblée. Avec une hausse, les montants copiés sont calculés au centime : arrondissez-les vous-même si vous préférez des euros entiers.
 3. Reprenez le calendrier de l'année précédente ou créez-en un nouveau (chapitre 2.6).
 
 ![Préparer un budget à partir d'un autre](images/budget-copie.png)
