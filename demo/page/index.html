@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="fr" data-pyodide="@PYODIDE@">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>BénéSyndic : démo en ligne</title>
+    <meta name="description" content="Essayez BénéSyndic, l'application des syndics bénévoles, avec une copropriété fictive." />
+    <link rel="stylesheet" href="demo.css" />
+  </head>
+  <body>
+    <header>
+      <p>
+        <strong>Démo.</strong> Copropriété fictive : n'y saisissez pas de vraies données. Tout reste dans votre navigateur
+        et s'efface quand vous fermez ou rechargez la page.
+      </p>
+      <button id="recommencer" type="button">Recommencer à zéro</button>
+      <a href="https://github.com/labenech/benesyndic#installer" target="_blank" rel="noopener">Installer BénéSyndic</a>
+    </header>
+    <section id="attente">
+      <h1>BénéSyndic</h1>
+      <p id="etape" role="status">Préparation de la démo…</p>
+      <p>
+        Vous pourrez saisir des factures, faire un appel de fonds, préparer une assemblée. La démo n'envoie pas de mail,
+        n'a pas d'extranet et ne crée pas de PDF : les documents s'impriment depuis le navigateur.
+      </p>
+      <p>
+        Mieux vaut un ordinateur qu'un téléphone. <a href="https://github.com/labenech/benesyndic">Code source</a> (licence
+        GPL 3), exécuté avec <a href="https://pyodide.org/">Pyodide</a> (licence MPL 2).
+      </p>
+      <noscript><p>La démo a besoin de JavaScript.</p></noscript>
+    </section>
+    <script type="module" src="demo.js"></script>
+  </body>
+</html>

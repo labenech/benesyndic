@@ -14,6 +14,18 @@ python tests/grande_copropriete.py       # temps des pages avec 300 copropriéta
 `SYNDIC_DONNEES` change le dossier des données et `SYNDIC_PORT` le port (8765 par défaut). Pour essayer sans risque, donnez un
 dossier vide à `SYNDIC_DONNEES`, puis ouvrez l'exemple fictif.
 
+## Démo en ligne
+
+```
+python demo/construire.py                # prépare le site dans « _site »
+python -m http.server -d _site           # l'essayer sur http://localhost:8000/
+```
+
+La démo fait tourner l'application telle quelle dans le navigateur du visiteur, avec [Pyodide](https://pyodide.org/). `demo/pont.py`
+donne chaque demande au serveur de l'application sans passer par le réseau, et refuse ce qui n'a pas de sens en ligne, comme les
+mails. GitHub la publie à chaque changement de la branche principale. `tests/test_demo.py` échoue si une nouvelle page écrit une
+adresse que la démo ne sait pas suivre.
+
 ## Où se trouve quoi
 
 | Dossier ou fichier | Rôle |
@@ -29,6 +41,7 @@ dossier vide à `SYNDIC_DONNEES`, puis ouvrez l'exemple fictif.
 | `app/modifications.py`, `app/utilitaires.py` | corrections, historique, page « Utilitaires » |
 | `app/extranet.py`, `app/secours.py`, `app/passation.py` | dossiers de l'extranet, de secours et de passation |
 | `app/base.py`, `app/creation.py`, `app/restauration.py`, `app/configuration.py` | base, nouvelle copropriété, sauvegardes, réglages communs |
+| `demo/` | démo en ligne ; l'application installée ne s'en sert pas |
 | `app/static/js/pages/` | un fichier par page |
 | `app/static/js/communs/` | morceaux de page employés à plusieurs endroits |
 | `app/static/js/outils/` | éléments répétés : tableaux, champs, montants, requêtes |

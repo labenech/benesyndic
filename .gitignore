@@ -4,3 +4,5 @@ donnees/
 *.pdf
 *.csv
 __pycache__/
+# Démo en ligne, préparée par demo/construire.py
+_site/

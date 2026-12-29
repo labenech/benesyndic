@@ -6,6 +6,8 @@ et les documents que vous choisissez de mettre dans l'extranet.
 
 ![Tableau de bord](docs/apercu.png)
 
+**[Essayer la démo en ligne](https://labenech.github.io/benesyndic/)** : une copropriété fictive, dans votre navigateur, sans rien installer.
+
 **[Lire le mode d'emploi](mode-d-emploi/README.md)** : quatorze chapitres illustrés, de l'installation à l'assemblée générale.
 
 ## Ce qu'elle fait

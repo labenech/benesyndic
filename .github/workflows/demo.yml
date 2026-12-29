@@ -1,0 +1,32 @@
+# Publie la démo en ligne (dossier « demo ») sur GitHub Pages à chaque changement de la branche principale.
+# À régler une fois dans le dépôt : Settings, Pages, Source : « GitHub Actions ».
+name: Démo en ligne
+on:
+  push:
+    branches: [main]
+    paths: ["app/**", "demo/**", ".github/workflows/demo.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -X utf8 demo/construire.py _site
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - id: pages
+        uses: actions/deploy-pages@v5
