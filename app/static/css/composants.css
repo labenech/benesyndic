@@ -1,0 +1,506 @@
+/* Éléments employés dans plusieurs pages : cartes, champs, boutons, tableaux, messages, fenêtres. */
+
+/* --- Cartes ------------------------------------------------------------- */
+
+.bloc,
+.chiffre {
+  background: var(--carte);
+  border: 1px solid var(--trait);
+  border-radius: var(--arrondi-carte);
+}
+
+.bloc {
+  padding: var(--e5);
+  margin-bottom: var(--e5);
+  overflow-x: auto;
+}
+
+/* Grands chiffres du tableau de bord et du rapprochement bancaire */
+.grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: var(--e4);
+  margin-bottom: var(--e5);
+}
+
+.chiffre {
+  padding: var(--e4) var(--e5);
+}
+
+.chiffre span,
+.chiffre small {
+  color: var(--texte-discret);
+}
+
+.chiffre strong {
+  display: block;
+  font-size: 23px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Titre à gauche, choix à droite */
+.entete {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 16px;
+}
+
+/* --- Textes ------------------------------------------------------------- */
+
+.sous {
+  color: var(--texte-discret);
+  margin: 0 0 var(--e5);
+}
+
+.vide {
+  color: var(--texte-discret);
+  margin: 0;
+}
+
+/* Lien vers la liste, au-dessus du titre */
+.retour {
+  margin: 0;
+}
+
+.doit {
+  color: var(--erreur);
+}
+
+.tel-quel {
+  white-space: pre-wrap;
+}
+
+.insecable {
+  white-space: nowrap;
+}
+
+details {
+  margin-top: 6px;
+}
+
+summary {
+  cursor: pointer;
+  color: var(--principal);
+  margin-bottom: 10px;
+}
+
+/* --- Champs ------------------------------------------------------------- */
+
+form,
+.ligne {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e3);
+  align-items: end;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 13px;
+  color: var(--texte-discret);
+  flex: 1 1 170px;
+}
+
+label.large {
+  flex: 2 1 320px;
+}
+
+label.court {
+  flex: 0 1 130px;
+}
+
+label.plein,
+div.plein {
+  flex: 1 1 100%;
+}
+
+h2.plein {
+  flex: 1 1 100%;
+  margin: var(--e4) 0 0;
+}
+
+input,
+select,
+textarea {
+  font: inherit;
+  color: var(--texte);
+  padding: 7px 9px;
+  border: 1px solid var(--trait-champ);
+  border-radius: var(--arrondi-champ);
+  background: #fff;
+  width: 100%;
+  min-width: 0;
+}
+
+/* Case à cocher et son texte, sur une ligne */
+label.case {
+  flex-direction: row;
+  align-items: center;
+  gap: 7px;
+  flex: 0 0 auto;
+  padding-bottom: var(--e2);
+}
+
+input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+}
+
+fieldset {
+  flex: 1 1 100%;
+  border: 1px solid var(--trait);
+  border-radius: var(--arrondi-champ);
+  padding: var(--e2) var(--e3);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e1) 16px;
+}
+
+/* --- Boutons ------------------------------------------------------------ */
+
+button,
+.bouton {
+  font: inherit;
+  font-weight: 600;
+  padding: var(--e2) var(--e4);
+  border-radius: var(--arrondi-champ);
+  border: 1px solid var(--principal);
+  background: var(--principal);
+  color: #fff;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+  white-space: nowrap;
+}
+
+button:hover,
+.bouton:hover {
+  filter: brightness(1.08);
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* Action secondaire, action qui retire quelque chose, bouton d'une ligne de tableau */
+.second {
+  background: #fff;
+  color: var(--principal);
+}
+
+.danger {
+  background: #fff;
+  color: var(--erreur);
+  border-color: var(--erreur);
+}
+
+.petit {
+  padding: 3px 9px;
+  font-size: 13px;
+}
+
+/* Bouton présenté comme un lien, dans une phrase */
+button.lien {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--principal);
+  text-decoration: underline;
+  font: inherit;
+  cursor: pointer;
+  min-height: 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e2);
+  margin-top: var(--e4);
+}
+
+/* Choix d'une vue dans la page */
+.onglets {
+  display: flex;
+  gap: 6px;
+  margin-bottom: var(--e4);
+  flex-wrap: wrap;
+}
+
+.onglets button {
+  background: #fff;
+  color: var(--texte);
+  border-color: var(--trait);
+}
+
+.onglets button[aria-pressed="true"] {
+  background: var(--principal-clair);
+  border-color: var(--principal);
+  color: var(--principal);
+}
+
+/* Les trois étapes : prévisualiser, valider et créer les documents, envoyer */
+.trois {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: var(--e3);
+}
+
+.trois li {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+  padding: var(--e3);
+  border: 1px solid var(--trait);
+  border-radius: var(--arrondi-message);
+}
+
+.trois button,
+.trois .bouton {
+  white-space: normal;
+  max-width: 100%;
+  text-align: left;
+}
+
+.trois small {
+  color: var(--texte-discret);
+}
+
+/* --- Tableaux ----------------------------------------------------------- */
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 7px 9px;
+  text-align: left;
+  border-bottom: 1px solid var(--trait);
+  vertical-align: middle;
+}
+
+th {
+  color: var(--texte-discret);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+tbody tr:hover {
+  background: #f8faf9;
+}
+
+td input {
+  max-width: 120px;
+  text-align: right;
+}
+
+td input.texte {
+  max-width: none;
+  text-align: left;
+}
+
+/* Colonne de montants */
+.n {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+th.n {
+  white-space: normal;
+}
+
+/* Lignes particulières : titre de groupe, compte, détail, total, total général */
+tr.titre td {
+  font-weight: 600;
+  background: var(--fond);
+}
+
+tr.compte td {
+  font-weight: 600;
+  padding-top: var(--e3);
+}
+
+tr.part td {
+  color: var(--texte-discret);
+  border-bottom: 0;
+  padding-top: var(--e1);
+}
+
+tr.total td {
+  font-weight: 700;
+}
+
+tr.general td {
+  font-weight: 700;
+  font-size: 1.08em;
+  background: var(--total-general);
+  color: #fff;
+  padding-top: var(--e3);
+  padding-bottom: var(--e3);
+}
+
+tbody tr.general:hover {
+  background: var(--total-general);
+}
+
+/* Titre de colonne sur lequel on clique pour trier */
+.titre-tri {
+  all: unset;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+
+.titre-tri:hover {
+  text-decoration: underline;
+}
+
+.titre-tri:focus-visible {
+  outline: 2px solid var(--principal);
+  outline-offset: 2px;
+}
+
+th[aria-sort] .titre-tri {
+  color: var(--texte);
+}
+
+th[aria-sort="ascending"] .titre-tri::after {
+  content: " ▲";
+  font-size: 10px;
+}
+
+th[aria-sort="descending"] .titre-tri::after {
+  content: " ▼";
+  font-size: 10px;
+}
+
+/* Le solde après chaque ligne n'a plus de sens quand le tableau n'est plus rangé par date */
+.hors-date td.cours {
+  visibility: hidden;
+}
+
+/* --- Messages et fenêtres ----------------------------------------------- */
+
+.info {
+  background: var(--note-clair);
+  color: var(--note);
+  padding: 10px var(--e4);
+  border-radius: var(--arrondi-message);
+  margin: 0 0 var(--e4);
+}
+
+.info.err {
+  background: var(--erreur-clair);
+  color: var(--erreur);
+}
+
+.info.ok {
+  background: var(--principal-clair);
+  color: var(--principal);
+}
+
+.bloc .info {
+  margin: var(--e3) 0;
+}
+
+.info p {
+  margin: 0;
+}
+
+.info ul {
+  margin: var(--e1) 0 0;
+  padding-left: 20px;
+}
+
+.info form {
+  margin-top: 10px;
+}
+
+.info.ligne {
+  align-items: center;
+  flex-wrap: nowrap;
+}
+
+/* Message passager, en bas à droite */
+#avis {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  max-width: 440px;
+}
+
+#avis div {
+  background: var(--menu);
+  color: #fff;
+  padding: var(--e3) 16px;
+  border-radius: var(--arrondi-message);
+  margin-top: var(--e2);
+  box-shadow: 0 4px 16px #0003;
+}
+
+#avis .e {
+  background: var(--erreur);
+}
+
+dialog {
+  width: min(960px, 94vw);
+  max-height: 92vh;
+  border: 0;
+  border-radius: 12px;
+  padding: 22px;
+  color: var(--texte);
+  box-shadow: 0 12px 50px #0005;
+}
+
+dialog::backdrop {
+  background: #0b1d18aa;
+}
+
+/* Zone qui défile dans une fenêtre ou une carte. Trois autres hauteurs selon la place. */
+.defile {
+  overflow: auto;
+  max-height: 38vh;
+  margin: var(--e4) 0;
+}
+
+.defile.basse {
+  max-height: 26vh;
+}
+
+.defile.haute {
+  max-height: 45vh;
+}
+
+.defile.pleine {
+  max-height: 70vh;
+}
+
+/* --- Espacements ponctuels ---------------------------------------------- */
+
+/* Élément qui suit un autre dans la même carte */
+.suite,
+.bloc .info.suite {
+  margin-top: var(--e4);
+}
+
+h2.suite {
+  margin-top: var(--e6);
+}
+
+.actions.tete {
+  margin: 0 0 var(--e5);
+}
+
+[hidden] {
+  display: none !important;
+}

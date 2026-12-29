@@ -1,0 +1,6 @@
+# Données de la copropriété : elles ne doivent jamais être publiées.
+donnees/
+*.sqlite
+*.pdf
+*.csv
+__pycache__/

@@ -1,0 +1,113 @@
+SYNDIC : gestion de copropriété
+
+Installation
+1. Décompressez le dossier où vous voulez, par exemple dans Documents.
+2. Double-cliquez sur « Lancer BeneSyndic.bat ». L'application s'ouvre dans votre navigateur.
+3. Au premier lancement, créez votre copropriété, ouvrez l'exemple fictif ou rechargez
+   une sauvegarde.
+
+Mise à jour depuis une version précédente
+1. Fermez la fenêtre noire de BénéSyndic.
+2. Décompressez la nouvelle version par-dessus votre dossier actuel et acceptez de remplacer
+   les fichiers. Votre dossier « donnees » doit rester à côté du dossier « app ».
+   Avant la version 1.26, fermez aussi tout programme qui lit la base : vos données sont rangées une fois
+   dans « donnees\coproprietes\1 » au premier démarrage. Ne relancez plus l'ancienne version ensuite.
+3. Relancez « Lancer BeneSyndic.bat ». Si l'ancien « Lancer Syndic.bat » est encore là, le tableau de bord
+   propose de le retirer. Vos saisies sont gardées, et une copie d'avant la mise à jour
+   est placée dans « donnees\coproprietes\1\sauvegardes ».
+4. Pour revenir de la version 2.0 à la 1.35, faites de même avec l'archive de la 1.35 : vos données restent lisibles.
+   D'anciens fichiers restent dans le dossier « app » après une mise à jour. Ils ne servent plus et ne gênent pas.
+Si l'application affiche « Bienvenue », ne continuez pas : le nouveau dossier
+n'est pas au bon endroit.
+
+Envoi des documents par mail
+- Dans « Messagerie », choisissez Thunderbird ou l'envoi direct.
+- Avec Thunderbird, il n'y a rien à régler : chaque message s'ouvre avec ses pièces jointes, et vous cliquez
+  sur Envoyer. Notez ensuite l'envoi dans BénéSyndic pour en garder la trace.
+- L'envoi direct part sans autre clic, avec le serveur de votre fournisseur. Le mot de passe est chiffré
+  par Windows.
+- Envoi direct chez Free, activez d'abord l'authentification SMTP dans votre espace Free.
+- En envoi direct, le bouton « M'envoyer un essai » n'envoie le document qu'à vous. La page « Messagerie » a
+  aussi un essai simple, sans document.
+- En envoi direct, « Ranger une copie dans les messages envoyés » dépose chaque message dans votre
+  messagerie. Si la copie échoue, le message est quand même parti : il n'est jamais renvoyé.
+- La signature, le début de l'objet et le nom d'expéditeur se règlent dans « Coordonnées et courriers ».
+
+Appels de fonds, répartition des charges et relances
+- Trois étapes, dans l'ordre : « Prévisualiser » n'enregistre rien. « Valider et créer les documents » (ou « Clôturer et
+  créer les documents ») passe les écritures et crée les PDF. « Envoyer par mail » montre la liste avant l'envoi.
+- Les PDF sont dans « documents », par année puis par opération : un par copropriétaire, et « Tous les courriers.pdf »
+  pour l'impression. « Renvoyer un document » redonne le document d'origine à une personne.
+- Le calendrier des appels se règle dans « Budgets ».
+
+Fin d'année
+- Dans « Répartition et clôture », « Arrondis à solder » propose les écritures qui soldent les petits écarts. Validez-les
+  avant de clôturer.
+- Après l'assemblée générale, « Comptes approuvés en AG », dans « Contrôle des exercices », termine le contrôle.
+
+Courriers et enveloppes à fenêtre
+- Imprimez à la taille réelle (échelle 100 %), puis pliez en trois sur les repères du bord gauche,
+  l'adresse vers l'extérieur.
+- Vérifiez une fois avec la page d'essai de « Coordonnées et courriers ».
+
+Assemblée générale
+- Ouvrez « Assemblées générales » et suivez les cinq onglets, de l'ordre du jour au procès-verbal.
+- Vérifiez la clé des votes dans le règlement de copropriété avant la première convocation.
+
+Vente d'un lot
+- « États datés » donne l'avance de chaque lot et sa part du fonds de travaux, et prépare le pré-état daté
+  ou l'état daté. Vérifiez d'abord les avances par lot, puis relisez et complétez le document.
+
+Extranet des copropriétaires (facultatif)
+- Installez Google Drive pour ordinateur et connectez-le au compte Google de la copropriété.
+- Dans « Extranet », choisissez le dossier, relisez les documents cochés, puis mettez le dossier à jour.
+- Partagez ensuite chaque dossier sur drive.google.com, en « Lecteur ». Ne partagez jamais en entier
+  « 2 Dossiers privés » : chacun ne doit voir que le sien.
+
+Dossier de secours (facultatif, désactivé au départ)
+- En bas de la page « Extranet ». Il permet à la copropriété de continuer si vous n'êtes plus là : guide simple,
+  application avec ses données, dossier de passation. Partagez-le avec une ou deux personnes de confiance, jamais avec tous.
+- Aucun mot de passe n'y est mis : indiquez seulement où les trouver.
+- Pour repartir de ce dossier sur un autre ordinateur : installez Python, décompressez « 1 BeneSyndic avec ses
+  donnees.zip » de la copie la plus récente, puis double-cliquez sur « Lancer BeneSyndic.bat ».
+
+Changement de syndic
+- « Passation », dans les paramètres, prépare en un seul fichier ce qui est à remettre au nouveau syndic, avec les
+  trois dates limites, les points à vérifier et un bordereau. Vos données ne sont pas modifiées.
+- Mettez les plans, le règlement, les diagnostics et les contrats dans « 1 Dossiers communs », « Documents généraux »,
+  de l'extranet : ils sont listés dans « Passation » et joints au dossier. Ce dossier est partagé avec tous.
+
+Relevés d'eau (seulement avec des compteurs individuels : le choix est dans « Clés de répartition »)
+- La page propose le montant et les m³ d'après les factures. Saisissez les index, choisissez de tout répartir ou de
+  laisser une part sur la clé commune, puis validez les consommations.
+- « Afficher les écritures » montre ce qui sera enregistré, « Valider les écritures » les passe, et un bouton permet de
+  les annuler tant que l'exercice est ouvert.
+
+Plusieurs copropriétés
+- « Mes copropriétés », puis « Ajouter une copropriété ». La copropriété ouverte est affichée en haut du menu.
+- La première est dans « donnees\coproprietes\1 », les suivantes dans « 2 », « 3 », etc. Chacune a
+  sa base, ses factures, ses documents et ses sauvegardes.
+
+Paramètres
+- « Paramètres », toujours visible en bas du menu, regroupe les coordonnées, les clés, les
+  banques, le plan comptable, la messagerie, les sauvegardes et vos copropriétés.
+
+Au quotidien
+- Une fenêtre noire reste ouverte : la fermer quitte l'application.
+- Les réglages du logiciel (messagerie, enveloppes) sont dans « donnees\configuration.json », communs à
+  toutes vos copropriétés.
+- Les données d'une copropriété sont dans son dossier, par exemple « donnees\coproprietes\1 » : la base
+  « syndic.sqlite », les copies dans « sauvegardes » et les courriers dans « documents ».
+- Les factures PDF sont dans son dossier « factures ». Elles ne sont pas dans les copies automatiques :
+  copiez de temps en temps tout le dossier « donnees » sur une clé USB.
+- Pour corriger la date, le libellé ou la clé d'une écriture : bouton « Modifier » dans les listes d'opérations,
+  tant que l'exercice est ouvert.
+- « Utilitaires », dans les paramètres, montre toutes les données et permet de corriger une ligne. À garder
+  pour les cas que les autres pages ne prévoient pas. Chaque changement est précédé d'une copie et peut être annulé.
+  Pour une écriture, la contrepartie est corrigée ou supprimée en même temps, sauf si vous choisissez « cette ligne seulement ».
+- Pour recharger une copie : « Sauvegardes », « Recharger une sauvegarde ». Son contenu est montré
+  avant de confirmer, et l'état actuel est copié avant d'être remplacé.
+
+Besoins : Windows, Python 3.10 ou plus récent, Microsoft Edge ou Google Chrome pour les PDF.
+Rien n'est envoyé sur Internet, sauf les mails que vous envoyez vous-même et les documents que vous
+mettez dans l'extranet.

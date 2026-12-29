@@ -1,0 +1,283 @@
+/* Ce qui ne sert qu'à une page. */
+
+/* --- Appels de fonds : budget et calendrier ------------------------------ */
+
+.plan th {
+  vertical-align: bottom;
+}
+
+.plan th b {
+  color: var(--texte);
+  font-size: 15px;
+}
+
+.plan .detail td {
+  padding: var(--e1) 9px;
+  color: var(--texte-discret);
+}
+
+.plan .detail td:first-child {
+  padding-left: 26px;
+}
+
+.plan .fait {
+  background: var(--principal-clair);
+}
+
+/* --- Factures : champs montrés seulement pour une facture d'eau ---------- */
+
+[data-eau],
+[data-commun] {
+  display: contents;
+}
+
+/* --- Budgets : colonne du réalisé ---------------------------------------- */
+
+td.real {
+  color: var(--texte-discret);
+}
+
+/* --- Contrôle d'un exercice : rapprochement avec la banque --------------- */
+
+#banque-ex h3 {
+  margin: 16px 0 2px;
+  font-size: 15px;
+}
+
+/* --- Eau ----------------------------------------------------------------- */
+
+.choix-eau input,
+.choix-gestion input {
+  width: auto;
+  min-width: 0;
+}
+
+.choix-eau label.case {
+  max-width: none;
+  white-space: nowrap;
+}
+
+fieldset.choix-gestion {
+  display: block;
+}
+
+.choix-gestion label.case {
+  align-items: flex-start;
+  gap: var(--e2);
+  margin: 0 0 var(--e2);
+}
+
+.choix-gestion input {
+  flex: none;
+  margin-top: var(--e1);
+}
+
+.choix-gestion small {
+  color: var(--texte-discret);
+}
+
+/* --- Copropriétaires : actuels, anciens, tous ---------------------------- */
+
+.vues {
+  margin: 0 0 var(--e4);
+}
+
+/* --- Lots et tantièmes --------------------------------------------------- */
+
+.marge {
+  display: inline-block;
+  min-width: 100%;
+  padding: 0 var(--e4) var(--e1) 0;
+  vertical-align: top;
+}
+
+.lots td,
+.lots th {
+  padding: 6px 5px;
+}
+
+.lots td input {
+  padding: 6px 7px;
+}
+
+.lots [data-c="type"] {
+  width: 92px;
+}
+
+.lots [data-c="batiment"] {
+  width: 44px;
+}
+
+.lots [data-c="etage"] {
+  width: 66px;
+}
+
+.lots [data-c="surface"] {
+  width: 58px;
+}
+
+.lots .groupe {
+  text-align: center;
+  background: var(--principal-clair);
+  color: var(--principal);
+  border-radius: 8px 8px 0 0;
+  border-bottom: 0;
+  font-size: 14px;
+}
+
+.lots tr:first-child .groupe {
+  padding: 7px;
+}
+
+.lots tr:first-child th {
+  border-bottom: 0;
+}
+
+.lots th:not(.cle, .groupe) {
+  vertical-align: bottom;
+}
+
+.lots .cle {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  border-left: 1px solid var(--trait);
+}
+
+.lots td.cle,
+.lots th.cle {
+  padding: 6px 9px;
+}
+
+.lots th.cle {
+  max-width: 92px;
+  white-space: normal;
+  vertical-align: bottom;
+  background: var(--principal-clair);
+}
+
+.lots .cle:last-child {
+  border-right: 1px solid var(--trait);
+}
+
+.lots .cle input {
+  width: 58px;
+}
+
+/* --- Assemblées générales ------------------------------------------------ */
+
+.question {
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+  align-items: start;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--trait);
+}
+
+.question p {
+  margin: var(--e1) 0 0;
+  color: var(--texte-discret);
+  font-size: 14px;
+}
+
+.sous-question {
+  padding-left: 28px;
+}
+
+.votes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+/* --- Messagerie : choix du mode d'envoi ---------------------------------- */
+
+.modes {
+  margin-bottom: var(--e4);
+}
+
+.modes label {
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 10px;
+  max-width: none;
+  padding: 6px 0;
+  font-size: 15px;
+  color: inherit;
+}
+
+.modes input {
+  width: auto;
+  flex: none;
+  margin: 0;
+}
+
+/* --- Passation ----------------------------------------------------------- */
+
+.fichiers {
+  margin: var(--e1) 0 0;
+  padding-left: var(--e5);
+  overflow-wrap: anywhere;
+  font-size: 13.5px;
+}
+
+td.reponse {
+  width: 42%;
+}
+
+td.reponse input {
+  max-width: none;
+}
+
+/* --- Utilitaires --------------------------------------------------------- */
+
+.util td {
+  font-size: 13.5px;
+  vertical-align: top;
+  max-width: 340px;
+  overflow-wrap: break-word;
+}
+
+.fiche-util {
+  max-height: 66vh;
+  overflow: auto;
+}
+
+.fiche-util .actions {
+  position: sticky;
+  bottom: 0;
+  background: #fff;
+  padding: 10px 0;
+}
+
+/* Valeur qui change, dans la comparaison avant et après */
+tr.change td {
+  background: #fff5d6;
+}
+
+.choix-util {
+  border: 0;
+  margin: 10px 0;
+  padding: 0;
+  gap: 6px var(--e5);
+}
+
+.choix-util legend {
+  font-weight: 600;
+  padding: 0 0 var(--e1);
+}
+
+.choix-util label {
+  flex: none;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+}
+
+.choix-util input {
+  width: auto;
+  flex: none;
+  margin: 0;
+}

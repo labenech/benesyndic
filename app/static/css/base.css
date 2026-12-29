@@ -1,0 +1,123 @@
+/* Couleurs, espacements et textes de toute l'application. Une couleur ou un espacement se change ici, une seule fois. */
+
+:root {
+  /* Fonds et textes */
+  --fond: #f5f7f6;
+  --carte: #fff;
+  --texte: #1b2329;
+  --texte-discret: #5a6870;
+  --trait: #dbe1df;
+  --trait-champ: #b9c4c0;
+
+  /* Couleur principale : boutons, liens, cases choisies */
+  --principal: #1f6b57;
+  --principal-clair: #e3f0ec;
+
+  /* Messages : à noter, erreur */
+  --note: #7a5200;
+  --note-clair: #fff3d6;
+  --erreur: #a8322a;
+  --erreur-clair: #fbe9e7;
+
+  /* Menu et ligne de total général. Le menu change de teinte quand il y a plusieurs copropriétés. */
+  --menu: #17352d;
+  --menu-texte: #dcebe6;
+  --menu-discret: #a9c4bb;
+  --menu-survol: #23493f;
+  --total-general: #1f3d36;
+
+  /* Espacements, du plus serré au plus large */
+  --e1: 4px;
+  --e2: 8px;
+  --e3: 12px;
+  --e4: 14px;
+  --e5: 18px;
+  --e6: 24px;
+
+  /* Arrondis : champs et boutons, messages, cartes */
+  --arrondi-champ: 6px;
+  --arrondi-message: 8px;
+  --arrondi-carte: 10px;
+}
+
+[data-teinte="1"] {
+  --menu: #1d3557;
+}
+[data-teinte="2"] {
+  --menu: #5a2a43;
+}
+[data-teinte="3"] {
+  --menu: #5b3a12;
+}
+[data-teinte="4"] {
+  --menu: #3b2d63;
+}
+[data-teinte="5"] {
+  --menu: #3d4147;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 218px 1fr;
+  min-height: 100vh;
+  background: var(--fond);
+  color: var(--texte);
+  font:
+    15px/1.5 "Segoe UI",
+    system-ui,
+    sans-serif;
+}
+
+main {
+  padding: var(--e6) 30px 60px;
+  min-width: 0;
+  max-width: 1240px;
+  outline: 0;
+}
+
+h1 {
+  font-size: 25px;
+  margin: 0 0 var(--e1);
+}
+
+h2 {
+  font-size: 17px;
+  margin: 0 0 10px;
+}
+
+h2 small {
+  font-weight: 400;
+}
+
+a {
+  color: var(--principal);
+}
+
+ol {
+  line-height: 1.8;
+}
+
+td small,
+h2 small {
+  color: var(--texte-discret);
+}
+
+:focus-visible {
+  outline: 2px solid var(--principal);
+  outline-offset: 1px;
+}
+
+@media (max-width: 800px) {
+  body {
+    display: block;
+  }
+
+  main {
+    padding: var(--e5) var(--e4);
+  }
+}

@@ -1,0 +1,595 @@
+/* Mise en page des documents imprimés : courriers, états comptables, assemblées, carnet d'entretien.
+   Les mesures en millimètres suivent la feuille A4 et la fenêtre de l'enveloppe : vérifiez à l'impression après un changement. */
+
+:root {
+  --encre: #1f3d36;
+  --discret: #55616a;
+}
+
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #e9ecef;
+  color: #1b2329;
+  font:
+    10pt/1.45 "Segoe UI",
+    Arial,
+    sans-serif;
+}
+/* --- Barre de boutons, affichée à l'écran et absente du papier --- */
+
+.barre {
+  position: sticky;
+  top: 0;
+  padding: 10px;
+  text-align: center;
+  background: var(--encre);
+}
+.barre button {
+  font: inherit;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 6px;
+  background: #fff;
+  color: var(--encre);
+  font-weight: 600;
+  cursor: pointer;
+}
+.barre #fermer {
+  background: none;
+  color: #fff;
+  border: 1px solid #fff;
+}
+.barre span {
+  color: #fff;
+  margin-left: 10px;
+}
+/* --- Appel de fonds : un cadre par exercice --- */
+
+.lettre:has(.cadre-appel + .cadre-appel) :is(th, td) {
+  padding-top: 0.4mm;
+  padding-bottom: 0.4mm;
+  line-height: 1.33;
+}
+.lettre:has(.cadre-appel + .cadre-appel) .periode {
+  margin: 2mm 0;
+}
+.cadre-appel {
+  border: 1px solid var(--encre);
+  border-radius: 1.5mm;
+  padding: 2mm 3mm;
+  margin: 3mm 0;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.cadre-appel h2 {
+  margin: 0;
+  break-after: avoid;
+}
+.cadre-appel table {
+  margin: 1mm 0 0;
+  table-layout: fixed;
+}
+.cadre-appel tr:last-child td {
+  border-bottom: 0;
+}
+.cadre-appel th:first-child {
+  width: 34%;
+}
+.cadre-appel th:nth-child(2) {
+  width: 8%;
+}
+/* --- États comptables --- */
+
+.feuille {
+  background: #fff;
+  max-width: 190mm;
+  margin: 12px auto;
+  padding: 12mm;
+  position: relative;
+}
+h1 {
+  font-size: 15pt;
+  margin: 6mm 0 1mm;
+}
+h2 {
+  font-size: 11pt;
+  margin: 5mm 0 1mm;
+}
+.sous {
+  color: var(--discret);
+  margin: 0 0 4mm;
+}
+.etat {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--encre);
+  padding-bottom: 2mm;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 3mm 0;
+}
+th,
+td {
+  padding: 1.2mm 1.5mm;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid #dde2e5;
+}
+th {
+  border-bottom: 1.5px solid var(--encre);
+  font-size: 9pt;
+}
+.n {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+th.n {
+  white-space: normal;
+}
+.titre td {
+  font-weight: 700;
+  padding-top: 4mm;
+  border-bottom-color: var(--encre);
+}
+.total td {
+  font-weight: 700;
+  background: #f1f4f3;
+}
+thead {
+  display: table-header-group;
+}
+tr {
+  break-inside: avoid;
+}
+.general td {
+  font-weight: 700;
+  font-size: 10.5pt;
+  background: var(--encre);
+  color: #fff;
+  border: 0;
+  padding-top: 2mm !important;
+  padding-bottom: 2mm !important;
+}
+.compte td {
+  font-weight: 600;
+  color: var(--encre);
+  padding-top: 2.5mm;
+  break-after: avoid;
+}
+.serre td {
+  padding-top: 0.6mm;
+  padding-bottom: 0.6mm;
+}
+.serre .titre td {
+  padding-top: 2.5mm;
+}
+.recap {
+  width: 62%;
+  margin-left: auto;
+}
+.presence td {
+  height: 9mm;
+  border: 1px solid #b8c1c6;
+}
+/* --- Courriers : adresses, corps, coupon en bas de page --- */
+
+.lettre {
+  max-width: 210mm;
+  padding: 14mm;
+}
+.lettre h1 {
+  margin: 0;
+  line-height: 5.5mm;
+  white-space: nowrap;
+}
+.periode {
+  margin: 3.5mm 0 4mm;
+}
+.periode:empty {
+  margin: 0 0 4mm;
+}
+.tete {
+  position: relative;
+}
+.tete > :not(.face) {
+  position: absolute;
+}
+.face {
+  width: 72mm;
+}
+.exp {
+  top: 0;
+  left: 0;
+  width: 72mm;
+  max-height: 38mm;
+  overflow: hidden;
+}
+.refs {
+  line-height: 3.65mm;
+}
+.face .lieu {
+  margin: 13mm 0 0;
+}
+.inverse .exp {
+  left: 112mm;
+  width: 70mm;
+}
+.inverse .face {
+  margin-left: 112mm;
+  width: 70mm;
+}
+address {
+  font:
+    normal 10pt/3.65mm Arial,
+    sans-serif;
+  white-space: nowrap;
+  color: #000;
+}
+.pli {
+  left: -9mm;
+  width: 4mm;
+  border-top: 0.2mm solid #888;
+}
+.lettre:has(.bas) {
+  position: relative;
+  min-height: calc(var(--pages, 1) * 269mm + 27.5mm);
+}
+.bas {
+  position: absolute;
+  left: 14mm;
+  right: 14mm;
+  bottom: 14mm;
+  break-inside: avoid;
+}
+.bas p {
+  margin: 0 0 3mm;
+}
+.reserve {
+  height: 36mm;
+  break-inside: avoid;
+}
+.coupon {
+  display: flex;
+  gap: 10mm;
+  border-top: 1px dashed var(--discret);
+  padding-top: 3mm;
+}
+.coupon div {
+  flex: 1;
+}
+.lettre.mesure {
+  box-sizing: content-box;
+  width: 182mm;
+  height: 269mm;
+  min-height: 0;
+  padding: 0;
+  columns: 182mm;
+  column-gap: 0;
+  column-fill: auto;
+}
+.alerte {
+  background: #fff3d6;
+  padding: 2mm 3mm;
+  border-radius: 4px;
+}
+/* --- Carnet d'entretien --- */
+
+.carnet {
+  font:
+    italic 10.5pt/1.4 Cambria,
+    "Times New Roman",
+    serif;
+  color: #000;
+}
+.carnet h2 {
+  font-size: 11pt;
+  text-transform: uppercase;
+  text-decoration: underline;
+  margin: 7mm 0 2mm;
+  break-after: avoid;
+}
+.carnet .feuille > h2:first-child {
+  margin-top: 0;
+}
+.couverture {
+  min-height: 235mm;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16mm;
+  text-align: center;
+  font-style: normal;
+}
+.couverture h1 {
+  font-size: 28pt;
+  line-height: 1.2;
+  text-decoration: underline;
+  margin: 0;
+}
+.couverture h1:first-child {
+  text-transform: uppercase;
+}
+.decret {
+  font-size: 9.5pt;
+  text-align: justify;
+}
+.decret h2,
+.centre {
+  text-align: center;
+}
+.decret ul {
+  margin: 0;
+  padding-left: 6mm;
+}
+.decret li {
+  margin: 1.5mm 0;
+}
+.trait {
+  border-top: 1px solid #000;
+  padding-top: 3mm;
+  margin-top: 6mm;
+}
+.fiche th {
+  width: 62mm;
+  border: 0;
+  font-size: 10pt;
+  text-transform: uppercase;
+}
+.fiche td {
+  border: 0;
+}
+.fiche td div {
+  display: flex;
+}
+.fiche td div span:first-child {
+  flex: 0 0 32mm;
+}
+.fiche th,
+.fiche td {
+  padding: 2mm 1.5mm;
+}
+.grille {
+  margin: 2mm 0;
+}
+.grille th,
+.grille td {
+  border: 1px solid #000;
+  padding: 0.6mm 1.5mm;
+  line-height: 1.3;
+}
+.infos th:first-child {
+  width: 28mm;
+}
+.cadre {
+  border: 1px solid #000;
+  width: 50mm;
+  margin: 0 auto 8mm;
+  padding: 2mm;
+  text-align: center;
+  font-size: 14pt;
+}
+.carnet .cadre ~ * {
+  font-family: Arial, sans-serif;
+  font-style: normal;
+  text-decoration: none;
+}
+.cadre ~ table {
+  font-size: 8.5pt;
+}
+.cadre ~ table td:nth-child(3) {
+  white-space: nowrap;
+}
+@media print {
+  body {
+    background: #fff;
+  }
+  .barre {
+    display: none;
+  }
+  .feuille,
+  .lettre {
+    margin: 0;
+    padding: 0;
+    max-width: none;
+    break-after: page;
+  }
+  .lettre {
+    padding-left: 14mm;
+  }
+  .lettre:has(.bas) {
+    min-height: calc(var(--pages, 1) * 269mm - 0.5mm);
+  }
+  .bas {
+    right: 0;
+    bottom: 0;
+  }
+  .feuille:last-of-type {
+    break-after: auto;
+  }
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+/* --- Assemblée générale : convocation, vote par correspondance, feuille de présence, procès-verbal --- */
+
+.ag h1.centre {
+  margin: 4mm 0 6mm;
+}
+.ag h3 {
+  font-size: 10.5pt;
+  margin: 5mm 0 1mm;
+  break-after: avoid;
+}
+.ag p {
+  margin: 2mm 0;
+}
+.ag ul {
+  margin: 1mm 0;
+  padding-left: 7mm;
+}
+.rendezvous {
+  text-align: center;
+  font-size: 13pt;
+  font-weight: 700;
+  border: 1.5px solid var(--encre);
+  padding: 3mm;
+  margin: 4mm 10mm !important;
+}
+.odj {
+  break-before: page;
+}
+.pv .odj {
+  break-before: auto;
+}
+.projet {
+  color: var(--discret);
+  break-after: avoid;
+}
+.court {
+  break-inside: avoid;
+}
+.texte {
+  margin-left: 5mm;
+}
+.signature {
+  margin-top: 6mm !important;
+  margin-left: 104mm !important;
+  min-height: 20mm;
+}
+.note {
+  font-size: 8.5pt;
+  color: #333;
+  margin-top: 5mm !important;
+}
+.trait-long,
+.trait-court {
+  display: inline-block;
+  border-bottom: 1px solid #000;
+  width: 100mm;
+}
+.trait-court {
+  width: 38mm;
+}
+.remplir {
+  margin: 7mm 0 !important;
+}
+.signer {
+  margin: 10mm 0 0 85mm;
+  min-height: 32mm;
+}
+.retour {
+  margin: 8mm 0 8mm 85mm;
+  border: 1px solid #000;
+  padding: 3mm;
+}
+.encadre {
+  border: 1px solid #000;
+  padding: 3mm;
+}
+.caseblanche {
+  display: inline-block;
+  width: 4mm;
+  height: 4mm;
+  border: 1px solid #000;
+  vertical-align: middle;
+}
+.bulletin td {
+  height: 9mm;
+  vertical-align: middle;
+}
+.bulletin th:nth-child(n + 3) {
+  width: 24mm;
+}
+.c,
+.bulletin th {
+  text-align: center;
+}
+.bulletin td.c:first-child {
+  width: 12mm;
+  font-weight: 700;
+}
+.rappel {
+  font-size: 9.5pt;
+  text-align: justify;
+}
+.tetepv {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+}
+.sommaire {
+  list-style: none;
+  padding: 0 !important;
+}
+.sommaire li {
+  margin: 1.6mm 0;
+}
+.sommaire .sous {
+  margin-left: 8mm;
+}
+.vote {
+  break-inside: avoid;
+  margin: 2mm 0 4mm 5mm;
+}
+.decompte td:first-child {
+  width: 72mm;
+}
+.decompte td:nth-child(2) {
+  width: 24mm;
+}
+.verdict {
+  font-weight: 700;
+  text-align: center;
+  border: 1px solid #000;
+  padding: 1.5mm;
+}
+.verdict span {
+  font-weight: 400;
+}
+.signatures {
+  display: flex;
+  gap: 8mm;
+  margin-top: 6mm;
+  break-inside: avoid;
+}
+.signatures div {
+  flex: 1;
+  min-height: 26mm;
+}
+.emarge th:nth-child(n + 4),
+.emarge td:nth-child(n + 4) {
+  text-align: left;
+}
+.emarge th:first-child {
+  width: 92mm;
+}
+.emarge td {
+  padding: 0.8mm 1.5mm !important;
+  vertical-align: middle;
+}
+.emarge td:first-child {
+  font-size: 8.5pt;
+  line-height: 1.2;
+}
+.certifie .signatures {
+  margin-top: 1mm;
+}
+.certifie .signatures div {
+  min-height: 18mm;
+}
+.emarge .total {
+  break-before: avoid;
+}
+.emarge .total td {
+  height: 7mm;
+}
+.emarge th:nth-child(6) {
+  width: 46mm;
+}

@@ -1,0 +1,128 @@
+/* Menu de gauche. */
+
+nav {
+  background: var(--menu);
+  padding: var(--e5) 10px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: auto;
+}
+
+nav b {
+  display: block;
+  color: #fff;
+  font-size: 17px;
+  padding: 0 10px;
+}
+
+nav small {
+  display: block;
+  color: var(--menu-discret);
+  padding: 0 10px var(--e4);
+}
+
+nav small.version {
+  padding-bottom: var(--e2);
+}
+
+nav h3 {
+  margin: var(--e4) 0 3px;
+  padding: 0 10px;
+  color: #8fb3a7;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+nav a {
+  display: block;
+  padding: 5px 10px;
+  border-radius: var(--arrondi-champ);
+  color: var(--menu-texte);
+  text-decoration: none;
+}
+
+nav a:hover {
+  background: var(--menu-survol);
+}
+
+nav a[aria-current] {
+  background: #fff;
+  color: var(--menu);
+  font-weight: 600;
+}
+
+/* Copropriété ouverte et exercice en cours */
+.ouverte {
+  margin: 0 0 6px;
+  padding: 9px 10px;
+  border-radius: var(--arrondi-message);
+  background: #ffffff1f;
+  color: #fff;
+  line-height: 1.35;
+}
+
+.ouverte strong {
+  display: block;
+  font-size: 16px;
+}
+
+.ouverte span {
+  color: var(--menu-texte);
+  font-size: 13px;
+}
+
+nav .ouverte a {
+  padding: var(--e1) 0 0;
+  color: #fff;
+  text-decoration: underline;
+  font-size: 13px;
+}
+
+nav .ouverte a:hover {
+  background: none;
+}
+
+/* Rappel : les données affichées sont celles de l'exemple */
+nav .essai {
+  margin: 16px 10px;
+  padding: 10px;
+  border-radius: var(--arrondi-champ);
+  background: #fdf0d0;
+  color: #6b4a00;
+  font-size: 13px;
+}
+
+nav .essai button {
+  display: block;
+  margin-top: var(--e2);
+}
+
+/* « Paramètres », repliés en bas du menu */
+nav .zone {
+  position: sticky;
+  bottom: calc(-1 * var(--e5));
+  margin: var(--e4) -10px calc(-1 * var(--e5));
+  padding: 10px 10px var(--e4);
+  background: var(--menu);
+  border-top: 1px solid #ffffff40;
+}
+
+nav .zone summary {
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: var(--arrondi-champ);
+  color: #fff;
+  font-weight: 600;
+}
+
+nav .zone summary:hover {
+  background: var(--menu-survol);
+}
+
+@media (max-width: 800px) {
+  nav {
+    position: static;
+    height: auto;
+  }
+}
