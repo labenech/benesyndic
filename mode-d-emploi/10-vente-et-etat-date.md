@@ -17,6 +17,8 @@ L'état daté indique la part d'avance et de fonds de travaux attachée à chaqu
 
 > **Conseil.** Faites-le dès la création de la copropriété, sans attendre une demande de notaire.
 
+Si vous venez d'une ancienne version et que le tableau de bord annonce que les avances de chaque lot n'ont pas pu être reprises, vérifiez-les ici avant d'établir un état daté. Vos écritures ne sont pas touchées.
+
 ## 10.3 Établir le pré-état daté ou l'état daté
 
 Avant de commencer, validez les appels déjà échus et lisez le dernier relevé de banque : la dette du vendeur doit être à jour. La page **États datés** rappelle aussi les règles, dans les encadrés **Si le vendeur a une dette** et **Qui paie quoi**.

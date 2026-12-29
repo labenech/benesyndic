@@ -10,6 +10,8 @@ Le tableau du haut montre les appels prévus dans l'année et ceux déjà faits.
 
 > **Conseil.** Passez les appels dans l'ordre, sans en sauter. Si vous en oubliez un, l'application vous le signalera au suivant (chapitre 3.6).
 
+Chaque part est arrondie au centime. D'un trimestre à l'autre, un appel peut donc varier d'un centime, mais le total de l'année est exactement le budget voté.
+
 ## 3.2 Préparer l'appel
 
 1. L'application propose le prochain appel, par exemple **Appel sur budget 2026, n° 2 sur 4**. Vérifiez la date et le libellé.

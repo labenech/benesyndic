@@ -4,15 +4,17 @@
 
 Ouvrez **Paramètres**, puis **Sauvegardes**, et cliquez sur **Sauvegarder maintenant**. Faites-le avant chaque clôture, chaque vente et chaque mise à jour.
 
-> **Attention.** Cette sauvegarde contient toutes vos saisies, mais pas les PDF des factures. Une fois par mois, copiez aussi le dossier « donnees » entier sur une clé USB ou un disque externe. Fermez d'abord l'application.
+> **Attention.** Cette sauvegarde contient toutes vos saisies, mais pas les PDF des factures ni ceux des courriers. Une fois par mois, copiez aussi le dossier « donnees » entier sur une clé USB ou un disque externe. Fermez d'abord l'application.
 
 ## 13.2 Recharger une sauvegarde
 
 1. Dans **Sauvegardes**, choisissez le fichier et cliquez sur **Voir son contenu**.
-2. Vérifiez le nom de la copropriété et la date.
+2. Vérifiez le nom de la copropriété et la date. Un message signale les PDF de factures ou de courriers absents de ce PC.
 3. Cliquez sur **Remplacer les données actuelles**.
 
 ![Le contenu d'une sauvegarde avant rechargement](images/sauvegarde-recharger.png)
+
+Si des courriers manquent, recopiez le dossier « documents » de votre copie complète à l'endroit indiqué par le message. Sinon, l'application peut les créer à nouveau, mais avec les coordonnées d'aujourd'hui.
 
 > **Attention.** Tout ce que vous avez saisi depuis cette sauvegarde est remplacé. Sauvegardez d'abord l'état actuel.
 
@@ -30,7 +32,7 @@ Ne saisissez plus rien sur l'ancien ordinateur : les deux copies ne se rejoignen
 3. Décompressez la nouvelle version par-dessus l'ancienne. Le dossier « donnees » doit rester à côté du dossier « app ».
 4. Relancez l'application.
 
-D'anciens fichiers peuvent rester dans le dossier « app ». Ils ne servent plus et ne gênent pas. Si vous devez revenir de la version 2.0 à la 1.35, procédez de la même façon avec l'archive de la 1.35 : vos données restent lisibles.
+D'anciens fichiers peuvent rester dans le dossier « app ». Ils ne servent plus et ne gênent pas. Si vous devez revenir à la version précédente, procédez de la même façon avec son archive. C'est possible sans perdre vos données jusqu'à la version 1.35.
 
 > **Attention.** Si la page **Bienvenue** s'affiche après une mise à jour, l'application ne trouve pas vos données. Ne créez rien. Fermez tout et vérifiez que le dossier « donnees » est bien à côté du dossier « app ».
 
@@ -49,7 +51,8 @@ Tout est dans `Syndic\donnees\coproprietes\1` pour votre première copropriété
 
 | Problème | Solution |
 |---|---|
-| Rien ne s'ouvre après le double-clic | Vérifiez que Python est installé et que le zip a été décompressé |
+| Rien ne s'ouvre après le double-clic | Vérifiez que le zip a été décompressé |
+| La fenêtre noire indique que Python est introuvable | Installez Python 3.10 ou plus récent (chapitre 1.2), puis relancez |
 | La page ne répond plus | La fenêtre noire a été fermée. Relancez l'application |
 | Les PDF ne se créent pas | Vérifiez qu'Edge ou Chrome est installé |
 | Un appel est refusé | Vérifiez que le calendrier de l'année existe et fait 100 % (chapitre 2.6) |
