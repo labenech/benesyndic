@@ -53,7 +53,7 @@ def post_copier_budget(db, d):
     for l in ls:
         db.execute(
             "INSERT INTO budget VALUES(?,?,?,?)",
-            (cible, l["compte"], l["cle"], round(l["montant"] * (100 + hausse) / 10000) * 100),
+            (cible, l["compte"], l["cle"], round(l["montant"] * (100 + hausse) / 100)),
         )
 
 

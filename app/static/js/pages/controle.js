@@ -156,7 +156,7 @@ export async function pageControle(arg) {
                 </td>
                 <td class="n">${x.ecritures}</td>
                 ${tdMontant(x.debit)}${tdMontant(x.credit)}
-                <td class="n ${!x.approuve && Math.abs(x.a_expliquer) > 100 ? "doit" : ""}">${vide(x.ecart)}</td>
+                <td class="n ${!x.approuve && Math.abs(x.a_expliquer) > 100 ? "doit" : ""}">${x.approuve ? "" : vide(x.ecart)}</td>
                 <td>
                   ${x.approuve ? (x.transfert ? html`<span class="doit">différence de charges à passer à un acquéreur</span>` : "") : x.points ? pluriel(x.points, "point") : "rien à signaler"}${x.normaux.length ? html`<br /><small>${x.normaux.map(h).join(", ")}</small>` : ""}
                 </td>

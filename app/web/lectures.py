@@ -23,6 +23,7 @@ import utilitaires
 from metier import Erreur, lignes, un
 from web.catalogue import document
 from web.commun import ANCIEN_LANCEUR
+from web.evolution import ECHECS
 
 
 def parametres(db):
@@ -57,7 +58,7 @@ def _etat_application(db):
         parametres=parametres(db),
         usages={k: m.reglage(db, k) for k in m.COMPTES},
         gestion_eau=m.gestion_eau(db),
-        avis=base.avis if base.copropriete() == "1" else [],
+        avis=(base.avis if base.copropriete() == "1" else []) + ECHECS.get(base.copropriete(), []),
     )
 
 

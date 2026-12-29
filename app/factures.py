@@ -389,11 +389,22 @@ def retirer(db, piece):
         raise Erreur("Cette écriture n'a pas de PDF.")
 
 
+def emplacement(fichier):
+    """Chemin complet d'un PDF, ou None s'il manque.
+
+    Le nom vient de la base, qui peut être une sauvegarde reçue d'un tiers : hors du dossier « factures », rien
+    n'est ouvert ni copié.
+    """
+    racine = os.path.abspath(os.path.join(base.dossier(), "factures"))
+    chemin = os.path.abspath(os.path.join(racine, *fichier.split("/")))
+    return chemin if chemin.startswith(racine + os.sep) and os.path.isfile(chemin) else None
+
+
 def ouvrir(db, ident):
     """PDF d'une facture enregistrée."""
     f = un(db, "SELECT fichier FROM facture WHERE id=?", ident)
-    chemin = f and os.path.join(base.dossier(), "factures", *f.split("/"))
-    if not chemin or not os.path.isfile(chemin):
+    chemin = f and emplacement(f)
+    if not chemin:
         raise Erreur(f"Le fichier de cette facture est introuvable dans {os.path.join(base.dossier(), 'factures')}.")
     with open(chemin, "rb") as x:
         return x.read()

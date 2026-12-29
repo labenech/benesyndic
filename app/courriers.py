@@ -60,7 +60,18 @@ def complet(chemin):
 
 
 def _absolu(relatif):
-    return os.path.join(base.dossier(), "documents", *relatif.split("/"))
+    racine = os.path.abspath(os.path.join(base.dossier(), "documents"))
+    chemin = os.path.abspath(os.path.join(racine, *relatif.split("/")))
+    if not chemin.startswith(racine + os.sep):  # le nom vient de la base, qui peut être une sauvegarde truquée
+        raise Erreur("Ces données désignent un dossier de courriers hors de « documents » : elles ne sont pas fiables.")
+    return chemin
+
+
+def absents(db):
+    """Nombre d'envois dont les PDF ont été créés, et ne sont pas sur ce PC."""
+    return sum(
+        not os.path.isdir(_absolu(r["dossier"])) for r in m.lignes(db, "SELECT dossier FROM courriers WHERE le<>''")
+    )
 
 
 def _ancien_utilisable(db, d, lot, relatif):

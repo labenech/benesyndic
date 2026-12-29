@@ -7,7 +7,7 @@ import creation
 import restauration
 import utilitaires
 from metier import Erreur, un
-from web.evolution import evoluer
+from web.evolution import evoluer, evoluer_et_signaler
 from web.lectures import verifier_lecture
 
 
@@ -22,7 +22,7 @@ def ajouter_copropriete(nom, d):
     os.makedirs(dossier, exist_ok=True)
     try:
         if nom == "restaurer":
-            r = restauration.restaurer(d, evoluer)
+            r = restauration.restaurer(d, evoluer_et_signaler)
         else:
             r = creation.creer(d, base.fichier()) if nom == "creer" else creation.creer_exemple(base.fichier())
     except BaseException:
@@ -39,7 +39,7 @@ def apercu_sauvegarde(d):
 
 def restaurer(d):
     """Remplace les données de la copropriété ouverte par celles d'une sauvegarde."""
-    return restauration.restaurer(d, evoluer)
+    return restauration.restaurer(d, evoluer_et_signaler)
 
 
 def quitter_essai(d):
