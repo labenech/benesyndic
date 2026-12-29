@@ -2,8 +2,11 @@
 
 import imaplib
 import os
+import pathlib
 import sqlite3
 import unittest.mock
+import urllib.parse
+import urllib.request
 
 from commun import Copropriete  # isort: skip  (en premier : il indique où est l'application)
 
@@ -149,8 +152,6 @@ class TestMails(Copropriete):
 
     def test_message_thunderbird(self):
         """Une virgule, un guillemet ou une apostrophe ne coupe pas le message, et chaque pièce jointe reste entière."""
-        import urllib.parse
-
         fichiers = [os.path.join(base.DONNEES, n) for n in ("Été, 100%.pdf", "l'autre.pdf")]
         texte = 'Bonjour,\n\nL\'appel "3" = 50 %'
         arg = courriel.message_thunderbird({}, ["a@x.invalid", "b@x.invalid"], 'L\'objet, "ici"', texte, fichiers)
@@ -158,17 +159,18 @@ class TestMails(Copropriete):
         self.assertEqual(
             (champs["to"], champs["subject"], champs["body"]), ("a@x.invalid, b@x.invalid", 'L\'objet, "ici"', texte)
         )
+        liens = champs["attachment"].split(",")
+        self.assertTrue(all(x.startswith("file:///") for x in liens), liens)
+        # Sous Windows, le chemin comporte un lecteur (C:) et resolve() remplace les noms courts (RUNNER~1).
         self.assertEqual(
-            [
-                urllib.parse.unquote(x)[-len(f) :]
-                for x, f in zip(champs["attachment"].split(","), fichiers, strict=True)
-            ],
-            [f.replace(os.sep, "/") for f in fichiers],
+            [urllib.request.url2pathname(x.removeprefix("file://")) for x in liens],
+            [str(pathlib.Path(f).resolve()) for f in fichiers],
         )
         self.assertNotIn("from", champs)
 
     def test_mise_a_jour_garde_les_mails(self):
         db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
         db.executescript(base.SCHEMA)
         db.execute("INSERT INTO coproprietaire(numero,compte,nom,email,email2) VALUES('1','451','X','a@b.fr','c@d.fr')")
         self.assertTrue(base.mettre_a_niveau(db))

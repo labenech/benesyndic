@@ -369,6 +369,8 @@ class TestDonnees(Copropriete):
             avant, base.DONNEES = base.DONNEES, d
             try:
                 un, deux = base.creer(":memory:"), base.creer(":memory:")
+                self.addCleanup(un.close)
+                self.addCleanup(deux.close)
                 un.execute("INSERT INTO parametre VALUES('smtp_serveur','un.invalid'),('plis','2'),('iban','FR1')")
                 deux.execute("INSERT INTO parametre VALUES('smtp_serveur','deux.invalid'),('plis','2')")
                 for db in (un, deux, un, deux):  # une seconde fois ne change rien
