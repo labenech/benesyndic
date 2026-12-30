@@ -29,7 +29,7 @@ TITRES = {
     5: "Annexe 5 : état des travaux de l'article 14-2 et opérations exceptionnelles votés non encore clôturés",
 }
 
-# Annexe 1 : (début des comptes, intitulé). La première ligne qui convient reçoit le compte.
+# Annexe 1 : (début des comptes, intitulé), dans l'ordre du modèle. Un compte va à la ligne qui a le plus long début commun.
 TRESORERIE = (
     ("50", "50 Fonds placés"),
     ("51", "51 Banques ou fonds disponibles en banque (1)"),
@@ -40,16 +40,16 @@ PROVISIONS = (
     ("102", "102 Provisions pour travaux"),
     ("1031", "1031 Avances de trésorerie"),
     ("1032", "1032 Avances travaux"),
-    ("103", "103 Autres avances"),
+    ("103", "1033 Autres avances"),
     ("105", "105 Fonds de travaux"),
     ("106", "106 Provisions pour travaux de la délégation au conseil syndical"),
-    ("13", "13 Subventions en instance d'affectation"),
+    ("13", "131 Subventions en instance d'affectation"),
     ("12", "12 Solde en attente sur travaux et opérations exceptionnelles"),
     ("1", "Autres"),
 )
 CREANCES = (
-    ("459", "459 Copropriétaires, créances douteuses (2)"),
     ("45", "45 Copropriétaires, sommes exigibles restant à recevoir (2)"),
+    ("459", "459 Copropriétaires, créances douteuses (2)"),
     ("40", "40 Fournisseurs débiteurs"),
     ("42", "42 à 44 Autres créances"),
     ("43", "42 à 44 Autres créances"),
@@ -71,6 +71,9 @@ DETTES = (
     ("49", "49 Dépréciation des comptes de tiers (2)"),
     ("4", "Autres"),
 )
+
+# Lignes absentes du modèle, imprimées seulement si un compte les demande (1032 : supprimée en 2020).
+HORS_MODELE = {"1032 Avances travaux", "40 Fournisseurs débiteurs", "Autres"}
 
 RUBRIQUES = {
     "60": "60 Achats de matières et fournitures",
@@ -121,9 +124,12 @@ def _bloc(soldes, modele, classe, signe):
             v = solde * signe
             if compte[0] != classe or (classe == "4" and v < 0):
                 continue
-            rang, intitule = next((k, x[1]) for k, x in enumerate(modele) if compte.startswith(x[0]))
-            res.setdefault((rang, intitule), [0, 0])[i] += v
+            rang = max((k for k, x in enumerate(modele) if compte.startswith(x[0])), key=lambda k: len(modele[k][0]))
+            res.setdefault((rang, modele[rang][1]), [0, 0])[i] += v
     reunis = {}
+    for k, (_, intitule) in enumerate(modele):  # toutes les lignes du modèle, même vides
+        if intitule not in HORS_MODELE:
+            res.setdefault((k, intitule), [0, 0])
     for (_, intitule), v in sorted(res.items()):
         reunis[intitule] = [a + b for a, b in zip(reunis.get(intitule, (0, 0)), v)]
     return reunis
@@ -157,7 +163,9 @@ def _annexe1(db, ex):
         corps.append(("total", [lib_gauche, "", "", lib_droite, "", ""]))
         g, d = list(gauche.items()), list(droite.items())
         for i in range(max(len(g), len(d))):
-            corps.append([x for c in (g, d) for x in ((c[i][0], *map(euros, c[i][1])) if i < len(c) else ("", "", ""))])
+            corps.append(
+                [x for c in (g, d) for x in ((c[i][0], *map(ou_vide, c[i][1])) if i < len(c) else ("", "", ""))]
+            )
         corps.append(("total", [f"Total {tot_gauche}", *map(euros, t[0]), f"Total {tot_droite}", *map(euros, t[1])]))
 
     b = e["blocs"]
@@ -189,8 +197,8 @@ def _annexe1(db, ex):
     tetes = [f"{c}, au {fr(d)}" for c, d in zip(colonnes, dates)]
     html = table(["", *tetes, "", *tetes], corps, 1, "financier")
     emprunt = un(db, "SELECT 1 FROM ecriture WHERE compte LIKE '712%' OR compte LIKE '661%' LIMIT 1")
-    html += f"<p>Emprunts, montant restant dû : {'……………… €, à compléter' if emprunt else 'néant'}.</p>"
-    html += "<p>(1) Un montant négatif est un découvert en banque. (2) Le détail par copropriétaire suit.</p>"
+    html += f"<p>Emprunts, montant restant dû : {'……………… €, à compléter' if emprunt else 'néant'}."
+    html += "<br>(1) Un montant négatif est un découvert en banque. (2) Le détail par copropriétaire suit.</p>"
     return html + _liste_nominative(db, e["soldes"], tetes)
 
 
@@ -207,7 +215,7 @@ def _liste_nominative(db, soldes, tetes):
     if not corps:
         return ""
     corps.append(("somme", ["Total", *map(euros, tot)]))
-    return "<h2>Créances et dettes des copropriétaires</h2>" + table(
+    return '<h2 class="page-suivante">Créances et dettes des copropriétaires</h2>' + table(
         ["Copropriétaire", *tetes, *tetes],
         corps,
         1,
@@ -253,42 +261,70 @@ def _moins(a, b):
 
 def _tetes(annee):
     return [
-        f"Exercice précédent approuvé {annee - 1}",
-        f"Exercice clos, budget voté {annee}",
-        f"Exercice clos, réalisé à approuver {annee}",
-        f"Budget prévisionnel en cours, voté {annee + 1}",
-        f"Budget prévisionnel à voter {annee + 2}",
+        f"Exercice précédent approuvé {annee - 1} (N-1)",
+        f"Exercice clos, budget voté {annee} (N)",
+        f"Exercice clos, réalisé à approuver {annee} (N)",
+        f"Budget prévisionnel en cours, voté {annee + 1} (N+1)",
+        f"Budget prévisionnel à voter {annee + 2} (N+2)",
     ]
 
 
 GROUPES = [("", 2), ("Pour approbation des comptes", 3), ("Pour le vote du budget prévisionnel", 2)]
 
 
+def _lignes_nature(sources, garde, lib):
+    """Lignes d'un côté de l'annexe 2 : [(intitulé, montants, titre de rubrique ou non)], et le total."""
+    res, rubrique = [], None
+    for c in sorted({c for s in sources for (c, _), v in s.items() if v and garde(c)}):
+        if c[0] == "6" and not est_travaux(c) and c[:2] != rubrique:
+            rubrique = c[:2]
+            montants = _somme(sources, lambda x: garde(x) and x[:2] == rubrique)
+            res.append((RUBRIQUES.get(rubrique, f"{rubrique} Autres charges"), [*map(ou_vide, montants)], True))
+        res.append((f"{c} {lib[c]}", [*map(ou_vide, _somme(sources, lambda x: x == c))], False))
+    return res or [("Néant", [""] * len(sources), False)], _somme(sources, garde)
+
+
 def _annexe2(db, annee, lib):
+    """Charges à gauche et produits à droite, comme dans le modèle."""
     charges = _colonnes(db, annee)
     produits, corps = _produits(db, annee, charges), []
+    vide = ("", [""] * len(charges), False)
 
-    def groupe(titre, total, sources, garde):
-        corps.append(("titre", titre))
-        rubrique = None
-        for c in sorted({c for s in sources for (c, _), v in s.items() if v and garde(c)}):
-            if not est_travaux(c) and c[0] == "6" and c[:2] != rubrique:
-                rubrique = c[:2]
-                corps.append(("compte", RUBRIQUES.get(rubrique, f"{rubrique} Autres charges")))
-            corps.append([c, lib[c], *map(ou_vide, _somme(sources, lambda x, c=c: x == c))])
-        t = _somme(sources, garde)
-        corps.append(("total", ["", total, *map(euros, t)]))
-        return t
+    def ligne(gauche, droite, classe=""):
+        cellules = "".join(
+            f'<td{" class=rubrique" if gras else ""}>{h(texte)}</td>' + "".join(f'<td class="n">{x}</td>' for x in v)
+            for texte, v, gras in (gauche, droite)
+        )
+        corps.append(f'<tr class="{classe}">{cellules}</tr>')
 
-    for nom, garde, numero in (
-        ("opérations courantes", lambda c: not est_travaux(c), "I"),
-        ("travaux et autres opérations exceptionnelles", est_travaux, "II"),
+    for nom, garde, numero, court in (
+        ("opérations courantes", lambda c: not est_travaux(c), "I", " sur opérations courantes"),
+        ("travaux et autres opérations exceptionnelles", est_travaux, "II", ""),
     ):
-        ch = groupe(f"Charges pour {nom}", "Sous-total des charges", charges, garde)
-        pr = groupe(f"Produits pour {nom}", "Sous-total des produits", produits, garde)
-        corps.append(("total", ["", "Solde : excédent, ou insuffisance si négatif", *map(euros, _moins(pr, ch))]))
-        corps.append(("somme", [f"Total {numero}, solde compris", *(euros(max(x)) for x in zip(ch, pr))]))
-    return table(["Compte", "Intitulé", *_tetes(annee)], corps, 2, "", GROUPES) + _note_fonds(db, annee, (0, 1))
+        k = len(charges) + 1
+        corps.append(
+            f'<tbody><tr class="titre"><td colspan="{k}">Charges pour {nom}</td><td colspan="{k}">Produits pour {nom}</td></tr>'
+        )
+        (g, ch), (d, pr) = _lignes_nature(charges, garde, lib), _lignes_nature(produits, garde, lib)
+        for i in range(max(len(g), len(d))):
+            ligne(g[i] if i < len(g) else vide, d[i] if i < len(d) else vide)
+        ligne(("Sous-total", [*map(euros, ch)], False), ("Sous-total", [*map(euros, pr)], False), "total")
+        # L'excédent s'ajoute aux charges et l'insuffisance aux produits : les deux totaux sont alors égaux.
+        solde = _moins(pr, ch)
+        ligne(
+            (f"Solde (excédent{court})", [ou_vide(max(x, 0)) for x in solde], False),
+            (f"Solde (insuffisance{court})", [ou_vide(max(-x, 0)) for x in solde], False),
+            "total",
+        )
+        total = (f"Total {numero}", [euros(max(x)) for x in zip(ch, pr)], False)
+        ligne(total, total, "total")
+        corps.append("</tbody>")
+    groupes = "".join(f'<th colspan="{n}">{h(x)}</th>' for x, n in [("", 1), *GROUPES[1:]] * 2)
+    tetes = "".join(f"<th{c}>{h(x)}</th>" for x, c in [("", ""), *((x, ' class="n"') for x in _tetes(annee))] * 2)
+    return (
+        f'<table class="gestion"><thead><tr class="groupes">{groupes}</tr><tr>{tetes}</tr></thead>'
+        f"{''.join(corps)}</table>"
+    ) + _note_fonds(db, annee, (0, 1))
 
 
 def _cotisation_en_charge(db, annee):

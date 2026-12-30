@@ -59,7 +59,11 @@ class TestAnnexes(Copropriete):
         self.assertEqual(totaux[1], totaux[3])
         self.assertEqual(totaux[1], "0,00")  # banque à -140 €, et 140 € dus par les copropriétaires
         a2, _ = self._lignes(2)
-        self.assertEqual(a2["Total I, solde compris"][2], "210,00")
+        self.assertEqual([a2["Total I Total I"][k] for k in (2, 7)], ["210,00", "210,00"])
+        # L'excédent de 60 € est du côté des charges, sans rien en face.
+        self.assertEqual(
+            a2["Solde (excédent sur opérations courantes) Solde (insuffisance sur opérations courantes)"], ["60,00"]
+        )
         a3, _ = self._lignes(3)
         self.assertEqual(a3["Total des charges nettes"][2], "140,00")
         self.assertEqual(a3["Provisions des copropriétaires"][1:3], ["200,00", "200,00"])
@@ -85,7 +89,7 @@ class TestAnnexes(Copropriete):
         self.assertEqual(a4["Total des travaux de l'article 14-2"], ["500,00", "450,00", "300,00", "-150,00"])
         self.assertEqual(a4["Total des opérations exceptionnelles"], ["0,00", "5,00", "0,00", "-5,00"])
         a2, _ = self._lignes(2)
-        self.assertEqual(a2["Total II, solde compris"][2], "455,00")
+        self.assertEqual([a2["Total II Total II"][k] for k in (2, 7)], ["455,00", "455,00"])
         # Des sommes appelées pour des travaux non terminés : l'annexe 5 ne peut pas dire « Néant ».
         self._passer("2030-06-01", "OD", ("451", "120000", 0, 7000), ("120000", "451", 0, -7000))
         self.assertTrue(any("70,00 €" in x for n, x in annexes.controles(self.db, 2030) if 5 in n))
