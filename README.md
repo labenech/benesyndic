@@ -12,28 +12,44 @@ et les documents que vous choisissez de mettre dans l'extranet.
 
 ## Ce qu'elle fait
 
-- Listes triables par colonne, écritures modifiables tant que l'exercice est ouvert, avec un historique.
-- Page « Utilitaires » pour voir toutes les données et corriger une ligne dans les cas rares : effets montrés avant d'enregistrer, contrepartie corrigée en même temps, copie faite à chaque fois, annulation possible.
-- Dossier de passation pour un nouveau syndic : trésorerie, comptes, documents, bordereau et données réutilisables, en un seul fichier compressé.
-- Dossier de secours facultatif dans l'extranet : de quoi continuer si le gestionnaire n'est plus là, pour une ou deux personnes de confiance.
-- Une ou plusieurs copropriétés, chacune avec ses données, ses réglages et ses sauvegardes à part.
-- Copropriétaires, lots, tantièmes, clés de répartition, ventes, historique des propriétaires.
-- Budgets prévisionnels, fonds de travaux, appels de fonds par trimestre ou selon votre calendrier.
-- Comptabilité en partie double d'après le plan comptable des copropriétés, contrôle des exercices qui s'arrête quand les comptes sont approuvés en assemblée générale. Si un lot a été vendu entre-temps, l'écriture qui passe la différence de charges à l'acquéreur est proposée.
-- Lecture des factures PDF : fournisseur, date, numéro, montant et TVA préremplis, à valider. Le PDF est gardé avec l'écriture. Les factures scannées sont gardées, mais pas lues.
-- Avertissement si une opération semblable est déjà saisie, et PDF à joindre après coup à une écriture existante.
-- Rapprochement bancaire à partir des relevés PDF, CSV ou OFX : soldes contrôlés, rapprochements et règlements des copropriétaires proposés, intérêts d'un livret saisis d'un clic avec leur versement au fonds de travaux, virements entre comptes, opérations qui s'annulent, petits écarts acceptés avec leur raison, écarts listés, écritures en attente du prochain relevé. Les années clôturées sont masquées au départ. Tout est lu sur votre ordinateur. Le format PDF a été essayé avec LCL ; pour une autre banque, l'export OFX ou CSV est le plus sûr.
-- Relevé des dépenses de chaque exercice, avec en option la TVA des factures et la part de TVA de chaque copropriétaire. Les comptes sans TVA, comme les assurances, se cochent dans le plan comptable.
-- Eau au choix : compteurs relevés par le syndic, facture commune aux tantièmes ou abonnements individuels. Les écrans des compteurs n'apparaissent que dans le premier cas.
-- Relevés d'eau : montant et m³ proposés d'après les factures, prix du m³, tout selon les compteurs ou une part sur la clé commune, abonnement à part si vous le souhaitez, écritures montrées avant d'être validées et annulables.
-- Arrondis soldés en fin d'année : petits écarts proposés, écritures montrées avant d'être validées et annulables.
-- Répartition des charges et clôture, annexes comptables 1 à 5 (la cinquième est à compléter à la main).
-- Relances des impayés, avec un niveau proposé pour chaque copropriétaire et le suivi des relances en cours.
-- Assemblée générale : ordre du jour avec modèles de résolutions, convocation, pouvoirs, vote par correspondance (modèle de l'arrêté du 2 juillet 2020), feuille de présence, calcul des majorités des articles 24, 25 et 26 avec second vote, procès-verbal et notification.
-- Carnet d'entretien complet (décret du 30 mai 2001) : contrats, diagnostics, travaux, conseil syndical, annexe des tantièmes.
-- Appels, répartitions et relances en trois étapes : prévisualiser, valider et créer les documents, envoyer par mail. Le document d'origine peut être renvoyé à un copropriétaire à tout moment.
-- Courriers pliables pour enveloppe à fenêtre, un PDF par copropriétaire, un PDF avec tous les courriers et envoi par mail, avec Thunderbird ou directement. En envoi direct, une copie peut être rangée dans les messages envoyés (IMAP).
-- Extranet : documents rangés dans un dossier commun et un dossier privé par copropriétaire, que Google Drive ou un service semblable met en ligne.
+### Au quotidien
+
+- **Vous déposez vos factures PDF, elle les lit.** Fournisseur, date, numéro, montant et TVA sont préremplis, vous vérifiez et validez. L'application n'a pas d'OCR (reconnaissance de texte) : pour être lus, les PDF scannés doivent contenir du texte, pas seulement une image. Sinon, vous remplissez la saisie vous-même. Dans les deux cas, le PDF est conservé avec l'écriture.
+- **Vous déposez le relevé de banque, elle fait le rapprochement.** Elle reconnaît les virements des copropriétaires, propose de les enregistrer, contrôle le solde et montre ce qui manque.
+- **Les appels de fonds se calculent tout seuls** d'après le budget voté et les tantièmes. Vous prévisualisez, vous validez, les documents sont créés. Un appel oublié est signalé.
+- **Tout part par mail, chacun avec son document** : appels, relances et comptes de fin d'année, avec Thunderbird ou en envoi direct. L'historique des envois est gardé et un document perdu se renvoie à tout moment.
+- **Vous voyez qui doit combien, et depuis quand.** Un niveau de relance est proposé pour chaque copropriétaire, le courrier est prêt et les relances en cours sont suivies.
+- **Une erreur se corrige.** Les écritures restent modifiables tant que l'exercice est ouvert, avec un historique, et une opération déjà saisie est signalée.
+
+### Chaque année
+
+- **Clôture et répartition des charges** : décompte de chaque copropriétaire, relevé des dépenses, annexes comptables 1 à 5 (la cinquième se complète à la main s'il y a des travaux en cours). Les petits arrondis sont soldés pour vous, après validation.
+- **Assemblée générale** : ordre du jour avec modèles de résolutions, convocation, pouvoirs, vote par correspondance, feuille de présence, calcul des majorités, procès-verbal et notification.
+- **Budget et fonds de travaux** : budget prévisionnel et calendrier des appels, par trimestre ou selon vos dates.
+- **Eau** : compteurs relevés par le syndic, facture commune aux tantièmes ou abonnements individuels. Avec des compteurs, le prix du m³ et la part de chacun sont calculés.
+
+### Quand le besoin se présente
+
+- Extranet : les documents communs et ceux de chaque copropriétaire, mis en ligne par Google Drive ou un service semblable.
+- Carnet d'entretien : contrats, diagnostics, travaux, conseil syndical.
+- Vente d'un lot : changement de propriétaire, pré-état daté et état daté.
+- Changement de syndic : dossier de passation complet, en un seul fichier compressé.
+- Dossier de secours facultatif : de quoi continuer si le syndic n'est plus là.
+- Plusieurs copropriétés, chacune avec ses données, ses réglages et ses sauvegardes.
+
+<details>
+<summary><b>Le détail, pour les curieux</b></summary>
+
+- **Comptabilité** : en partie double, d'après le plan comptable des copropriétés. Le contrôle d'un exercice s'arrête quand les comptes sont approuvés en assemblée générale. Si un lot a été vendu entre-temps, l'écriture qui passe la différence de charges à l'acquéreur est proposée.
+- **Banque** : relevés PDF, CSV ou OFX, lus sur votre ordinateur. Intérêts d'un livret saisis d'un clic avec leur versement au fonds de travaux, virements entre comptes, opérations qui s'annulent, petits écarts acceptés avec leur raison, écritures en attente du prochain relevé. Les années clôturées sont masquées au départ. Le format PDF a été essayé avec LCL ; pour une autre banque, l'export OFX ou CSV est le plus sûr.
+- **Factures** : un PDF peut être joint après coup à une écriture existante.
+- **TVA** : en option, la TVA des factures et la part de chaque copropriétaire dans le relevé des dépenses. Les comptes sans TVA, comme les assurances, se cochent dans le plan comptable.
+- **Eau** : montant et m³ proposés d'après les factures, tout selon les compteurs ou une part sur la clé commune, abonnement à part si vous le souhaitez. Les écritures sont montrées avant d'être validées et annulables.
+- **Assemblée générale** : majorités des articles 24, 25 et 26 avec second vote, formulaire de vote par correspondance d'après l'arrêté du 2 juillet 2020.
+- **Carnet d'entretien** : d'après le décret du 30 mai 2001, avec les tantièmes en annexe.
+- **Page « Utilitaires »** : voir toutes les données et corriger une ligne dans les cas rares. Les effets sont montrés avant d'enregistrer, la contrepartie est corrigée en même temps, une copie est faite à chaque fois et l'annulation est possible.
+
+</details>
 
 ## Installer
 
@@ -45,6 +61,25 @@ Le dossier décompressé porte le nom du dépôt. C'est celui que le mode d'empl
 
 Il n'y a aucune autre dépendance. Au premier lancement, vous pouvez créer votre copropriété, ouvrir un exemple fictif
 ou recharger une sauvegarde.
+
+## Envoyer les documents par mail
+
+Appels de fonds, relances et comptes de fin d'année partent depuis la même fenêtre : vous relisez le message et la liste, puis vous envoyez.
+Chaque copropriétaire reçoit son propre PDF. Deux façons de faire, à choisir dans la page « Messagerie » :
+
+- **Avec Thunderbird** : rien à régler. Les messages s'ouvrent avec leur pièce jointe et vous cliquez sur Envoyer.
+- **En envoi direct** : l'application envoie elle-même par le serveur de votre fournisseur. Vous pouvez d'abord vous envoyer un essai, et garder une copie dans vos messages envoyés (IMAP).
+
+Une indivision, un couple ou une SCI tient dans une seule fiche : ajoutez-y toutes les adresses mail (« Mails de publipostage », une par ligne), chacun recevra les courriers.
+
+Pour un copropriétaire sans adresse mail, chaque document s'imprime aussi en [courrier papier](#courrier-papier).
+
+## Vos données
+
+- **Elles sont enregistrées sur votre ordinateur**, dans le dossier `donnees`.
+- **Une copie de la base est faite automatiquement** à chaque démarrage et avant chaque clôture. La page « Sauvegardes » permet d'y revenir.
+- **Pour tout sauvegarder, factures comprises**, copiez de temps en temps le dossier `donnees` sur une clé USB ou un disque externe.
+- **Ne publiez jamais ce dossier** : il contient des noms, des adresses et des comptes.
 
 ## Adapter à votre copropriété
 
@@ -67,22 +102,6 @@ Tout se règle dans l'application, surtout dans la zone « Paramètres » du men
 | Soldes au démarrage | Soldes de départ |
 
 L'exercice peut commencer un autre mois que janvier. Il dure douze mois.
-
-## Courriers et enveloppes
-
-L'adresse est placée pour une enveloppe DL (110 x 220 mm) avec une fenêtre de 35 x 100 mm à droite, à 20 mm des bords.
-Elle reste visible quand la feuille glisse dans l'enveloppe, et aucun autre texte n'entre dans la fenêtre : l'immeuble et le numéro
-sont à gauche de la fenêtre, à la hauteur de l'adresse, avec la ville, la date et le titre en dessous. Les tableaux commencent sous la fenêtre.
-Le règlement et le coupon sont au bas de la dernière page. Un solde précédent encore dû est négatif, un trop perçu est positif.
-Imprimez toujours à la taille réelle, sans ajustement à la page.
-
-## États datés
-
-Lors d'une vente, la page « États datés » donne l'avance de trésorerie de chaque lot et sa part du fonds de travaux.
-L'avance est enregistrée lot par lot : un appel l'ajoute tout seul, et les montants repris d'une autre gestion se saisissent une fois. Leur total est comparé au solde du compte.
-Le fonds de travaux se répartit sur une clé que vous choisissez.
-La page prépare ensuite un pré-état daté ou un état daté : charges des deux derniers exercices, sommes dues, provisions à venir, impayés et dettes de la copropriété.
-Ce que la comptabilité ne sait pas (travaux votés non appelés, procédures) est à compléter. Relisez ces documents avant de les remettre.
 
 ## Extranet
 
@@ -122,17 +141,23 @@ Les fichiers que vous mettez dans `1 Dossiers communs/Documents généraux` de l
 Les données sont aussi fournies en tableurs CSV et dans les 18 colonnes du fichier des écritures comptables (FEC). C'est une facilité : rien ne dit qu'un logiciel donné les importe, ni que ce format soit exigé d'une copropriété.
 Ce dossier contient des données personnelles, mais aucun mot de passe. Rien n'est modifié dans la base.
 
-## Vos données
+## Vente d'un lot
 
-Elles sont dans le dossier `donnees`, que Git ignore. **Ne le publiez jamais** : il contient des noms, des adresses et des comptes.
-Chaque copropriété a son propre dossier, `donnees/coproprietes/1`, `2`, etc., avec sa base, ses factures, ses documents et ses sauvegardes.
-Une copie est faite à chaque démarrage et avant chaque clôture dans son dossier `sauvegardes`. La page « Sauvegardes » permet de recharger une de ces copies, après en avoir montré le contenu.
-Elle ne contient pas les factures PDF, rangées dans le dossier `factures` : pour une sauvegarde complète, copiez tout le dossier `donnees` sur un autre support.
+La page « États datés » prépare le pré-état daté ou l'état daté à partir de la comptabilité : charges des deux derniers exercices, sommes dues,
+provisions à venir, avance et part du fonds de travaux de chaque lot.
+Les travaux votés non appelés et les procédures sont à compléter. Relisez ces documents avant de les remettre.
+La marche à suivre est dans le [chapitre 10 du mode d'emploi](mode-d-emploi/10-vente-et-etat-date.md).
+
+## Courrier papier
+
+Pour un copropriétaire sans adresse mail, ouvrez son courrier et imprimez-le. Un PDF réunit aussi tous les courriers. L'adresse est placée pour une enveloppe DL (110 x 220 mm)
+avec une fenêtre de 35 x 100 mm à droite, à 20 mm des bords, et des repères indiquent où plier.
+Imprimez à la taille réelle, sans ajustement à la page. Une page d'essai et les réglages sont dans « Coordonnées et courriers ».
 
 ## Limites
 
 - Un seul utilisateur à la fois.
-- Assemblée générale : les envois recommandés et la lettre recommandée électronique ne sont pas gérés. L'indivision, l'usufruit et le mandataire commun sont à traiter à la main : chaque fiche compte pour un copropriétaire.
+- Assemblée générale : les envois recommandés et la lettre recommandée électronique ne sont pas gérés.
 - Les textes et règles d'assemblée ont été vérifiés en 2026. Contrôlez la clé des votes dans votre règlement de copropriété et faites relire les décisions importantes.
 - L'application n'est ni un conseil juridique ni un conseil comptable. Vérifiez vos comptes avant l'assemblée générale.
 
