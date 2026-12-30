@@ -74,10 +74,10 @@ Pour un copropriétaire sans adresse mail, chaque document s'imprime aussi en [c
 
 ## Vos données
 
-Elles sont dans le dossier `donnees`, que Git ignore. **Ne le publiez jamais** : il contient des noms, des adresses et des comptes.
-Chaque copropriété a son propre dossier, `donnees/coproprietes/1`, `2`, etc., avec sa base, ses factures, ses documents et ses sauvegardes.
-Une copie est faite à chaque démarrage et avant chaque clôture dans son dossier `sauvegardes`. La page « Sauvegardes » permet de recharger une de ces copies, après en avoir montré le contenu.
-Elle ne contient pas les factures PDF, rangées dans le dossier `factures` : pour une sauvegarde complète, copiez tout le dossier `donnees` sur un autre support.
+- **Elles sont enregistrées sur votre ordinateur**, dans le dossier `donnees`.
+- **Une copie de la base est faite automatiquement** à chaque démarrage et avant chaque clôture. La page « Sauvegardes » permet d'y revenir.
+- **Pour tout sauvegarder, factures comprises**, copiez de temps en temps le dossier `donnees` sur une clé USB ou un disque externe.
+- **Ne publiez jamais ce dossier** : il contient des noms, des adresses et des comptes.
 
 ## Adapter à votre copropriété
 
