@@ -7,7 +7,7 @@ import os
 import re
 import sqlite3
 
-VERSION = "2.2.1"  # affichée dans le menu ; à augmenter à chaque livraison
+VERSION = "2.2.2"  # affichée dans le menu ; à augmenter à chaque livraison
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DONNEES = os.environ.get("SYNDIC_DONNEES") or os.path.join(RACINE, "donnees")
 

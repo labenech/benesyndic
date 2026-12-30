@@ -557,7 +557,5 @@ def annexe(db, numero, annee, vide=False):
         4: lambda: _annexe4(db, annee, lib),
         5: lambda: _annexe5(db, ex, vide),
     }[numero]()
-    nom = p.get("carnet_syndic_nom")
-    signature = f"<p>Établi le {fr(m.aujourdhui())} par le syndic{f', {h(nom)}' if nom else ''}.</p>"
     periode = f"Exercice du {fr(ex['debut'])} au {fr(ex['fin'])}"
-    return page(titre, feuille(entete(p, titre, periode) + note + html + signature), True)
+    return page(titre, feuille(entete(p, titre, periode) + note + html), True)

@@ -146,6 +146,17 @@ class TestAssemblees(Copropriete):
         self.assertEqual(
             (lot["nums"], [p[1] for p in lot["pieces"]["1"]]), (["1", "2", "3", "4"], ["notification", "pv"])
         )
+        # Le nom et la qualité du syndic, saisis dans le carnet d'entretien, ne sortent que dans ce carnet.
+        db.execute("INSERT OR REPLACE INTO parametre VALUES('carnet_syndic_nom','NOMDUSYNDIC')")
+        db.execute("INSERT OR REPLACE INTO parametre VALUES('carnet_syndic_qualite','QUALITEDUSYNDIC')")
+        page = lambda nom, **q: catalogue.document(db, nom, {k: str(v) for k, v in q.items()})
+        for html in (
+            *(page(nom, id=a) for nom in ("convocation", "pouvoir", "vote", "notification", "presence", "pv")),
+            *(page("annexe", annee=2030, numero=n) for n in range(1, 6)),
+        ):
+            self.assertNotRegex(html, "NOMDUSYNDIC|QUALITEDUSYNDIC")
+        self.assertIn('<p class="signature">Le syndic</p>', page("convocation", id=a))
+        self.assertRegex(page("carnet"), "NOMDUSYNDIC")
         # L'ordre du jour se reprend l'année suivante, avec le texte adopté
         b = ag.creer(db, dict(date="2031-06-30", cle=1, annee=2029, source=str(a)))
         self.assertEqual([r["texte"] for r in ag.etat(db, b)["resolutions"]], ["Texte", "Texte amendé", "Texte", ""])
