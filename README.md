@@ -70,6 +70,8 @@ Chaque copropriétaire reçoit son propre PDF. Deux façons de faire, à choisir
 - **Avec Thunderbird** : rien à régler. Les messages s'ouvrent avec leur pièce jointe et vous cliquez sur Envoyer.
 - **En envoi direct** : l'application envoie elle-même par le serveur de votre fournisseur. Vous pouvez d'abord vous envoyer un essai, et garder une copie dans vos messages envoyés (IMAP).
 
+Une indivision, un couple ou une SCI tient dans une seule fiche : ajoutez-y toutes les adresses mail (« Mails de publipostage », une par ligne), chacun recevra les courriers.
+
 Pour un copropriétaire sans adresse mail, chaque document s'imprime aussi en [courrier papier](#courrier-papier).
 
 ## Vos données
@@ -155,7 +157,7 @@ Imprimez à la taille réelle, sans ajustement à la page. Une page d'essai et l
 ## Limites
 
 - Un seul utilisateur à la fois.
-- Assemblée générale : les envois recommandés et la lettre recommandée électronique ne sont pas gérés. L'indivision, l'usufruit et le mandataire commun sont à traiter à la main : chaque fiche compte pour un copropriétaire.
+- Assemblée générale : les envois recommandés et la lettre recommandée électronique ne sont pas gérés.
 - Les textes et règles d'assemblée ont été vérifiés en 2026. Contrôlez la clé des votes dans votre règlement de copropriété et faites relire les décisions importantes.
 - L'application n'est ni un conseil juridique ni un conseil comptable. Vérifiez vos comptes avant l'assemblée générale.
 
