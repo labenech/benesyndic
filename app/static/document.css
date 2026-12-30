@@ -147,6 +147,18 @@ thead {
 tr {
   break-inside: avoid;
 }
+.groupes th {
+  text-align: center;
+  border-bottom: 0;
+}
+.financier :is(th, td):nth-child(4) {
+  text-align: left;
+  white-space: normal;
+  padding-left: 6mm;
+}
+.financier :is(th, td):is(:first-child, :nth-child(4)) {
+  width: 26%;
+}
 .general td {
   font-weight: 700;
   font-size: 10.5pt;
@@ -389,7 +401,8 @@ address {
   body {
     background: #fff;
   }
-  .barre {
+  .barre,
+  .ecran {
     display: none;
   }
   .feuille,

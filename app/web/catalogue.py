@@ -3,6 +3,7 @@
 import json
 import re
 
+import annexes
 import assemblee
 import courriel
 import courriers
@@ -38,7 +39,7 @@ DOCUMENTS = {
     "balance": lambda db, q: documents.balance(db, m.date_valide(q["date"])),
     "grand-livre": lambda db, q: documents.grand_livre(db, *_periode(q), q.get("compte"), q.get("tri")),
     "journal": lambda db, q: documents.journal(db, *_periode(q), q.get("journal"), q.get("tri")),
-    "annexe": lambda db, q: documents.annexe(db, int(q["numero"]), int(q["annee"])),
+    "annexe": lambda db, q: annexes.annexe(db, int(q["numero"]), int(q["annee"]), bool(q.get("vide"))),
     "depenses": lambda db, q: documents.depenses(db, int(q["annee"]), q.get("tri")),
     "tva": lambda db, q: documents.tva(db, int(q["annee"]), q.get("copro")),
     "budget": lambda db, q: documents.budget(db, int(q["annee"]), bool(q.get("seul"))),
@@ -69,7 +70,7 @@ def document(db, nom, q):
 
 COMPTES_ANNUELS = [
     ("Releve_des_depenses", "depenses", {}),
-    *((f"Annexe_{n}", "annexe", dict(numero=n)) for n in range(1, 5)),
+    *((f"Annexe_{n}", "annexe", dict(numero=n)) for n in range(1, 6)),
     ("Budget", "budget", {}),
 ]
 

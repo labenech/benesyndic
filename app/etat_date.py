@@ -6,9 +6,10 @@ n° 67-223 du 17 mars 1967 (état daté, avant l'acte). Ce que la comptabilité 
 
 import collections
 
+import annexes
 import avances
 import metier as m
-from documents import PRODUITS_TRAVAUX, TRAVAUX, entete, euros, feuille, fr, h, page, params, table
+from documents import entete, euros, feuille, fr, h, page, params, table
 from metier import Erreur, lignes, un
 
 A_COMPLETER = (
@@ -111,9 +112,7 @@ def charges(db, annee, lots):
     for e in m.mouvements_exercice(db, ex, "6") + [
         p for p in m.mouvements_exercice(db, ex, "7") if p["compte"][:2] != "70"
     ]:
-        montants["travaux" if e["compte"].startswith(TRAVAUX + PRODUITS_TRAVAUX) else "courantes", e["cle"]] += (
-            e["debit"] - e["credit"]
-        )
+        montants["travaux" if annexes.est_travaux(e["compte"]) else "courantes", e["cle"]] += e["debit"] - e["credit"]
     for (genre, cle), montant in montants.items():
         if not montant:
             continue

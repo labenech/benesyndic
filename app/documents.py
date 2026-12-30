@@ -13,7 +13,6 @@ from metier import Erreur, euros, lignes, un
 
 MOIS = "janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split()
 TRAVAUX = ("661", "67", "68")  # charges pour travaux et opérations exceptionnelles
-PRODUITS_TRAVAUX = ("702", "703", "704", "705", "712", "718")
 
 
 def fr(d):
@@ -33,14 +32,17 @@ def ou_vide(c):
     return euros(c) if c else ""
 
 
-def table(entetes, corps, gauche=1, classe=""):
+def table(entetes, corps, gauche=1, classe="", groupes=()):
     """corps : lignes de cellules ; une ligne ('total', [...]), ('somme', [...]), ('general', [...]), ('titre',
-    texte) ou ('compte', texte) est mise en forme.
+    texte) ou ('compte', texte) est mise en forme. groupes : titres au-dessus des entêtes, [(texte, nombre de colonnes)].
     """
     n = len(entetes)
     al = lambda i: "" if i < gauche else ' class="n"'
     t = [
-        f'<table class="{classe}"><thead><tr>',
+        f'<table class="{classe}"><thead>',
+        '<tr class="groupes">' if groupes else "",
+        *(f'<th colspan="{k}">{h(texte)}</th>' for texte, k in groupes),
+        "</tr><tr>" if groupes else "<tr>",
         *(f"<th{al(i)}>{h(str(e))}</th>" for i, e in enumerate(entetes)),
         "</tr></thead><tbody>",
     ]
@@ -713,7 +715,7 @@ def tantiemes(db):
     )
 
 
-# --- Annexes comptables (décret du 14 mars 2005) --------------------------------
+# --- Réalisé et budget, par compte et par clé (aussi pour les annexes comptables : annexes.py) ------
 
 
 def _realise(db, annee, classe):
@@ -745,138 +747,6 @@ def _colonnes(db, annee):
         _budget(db, annee + 1),
         _budget(db, annee + 2),
     ]
-
-
-def _tetes(annee):
-    return [f"{annee - 1} approuvé", f"{annee} voté", f"{annee} réalisé", f"{annee + 1} voté", f"{annee + 2} à voter"]
-
-
-def annexe(db, numero, annee):
-    """Annexes comptables 1 à 5 du décret du 14 mars 2005."""
-    ex, p = _exercice(db, annee), params(db)
-    lib = {c["numero"]: c["libelle"] for c in lignes(db, "SELECT * FROM compte")}
-    note = "" if not _en_cours(ex) else "<p class=\"alerte\">Document provisoire : l'exercice n'est pas clôturé.</p>"
-    if numero == 1:
-        fins = [(datetime.date.fromisoformat(ex["debut"]) - datetime.timedelta(days=1)).isoformat(), ex["fin"]]
-        soldes = [
-            {
-                r["compte"]: r["s"]
-                for r in lignes(db, "SELECT compte, sum(debit-credit) s FROM ecriture WHERE date<=? GROUP BY compte", f)
-            }
-            for f in fins
-        ]
-
-        def bloc(titre, prefixes, signe):
-            ls = []
-            for c in sorted(set(soldes[0]) | set(soldes[1])):
-                if c.startswith(prefixes):
-                    v = [s.get(c, 0) * signe for s in soldes]
-                    v = [max(x, 0) for x in v] if c[0] == "4" else v
-                    if any(v):
-                        ls.append([c, lib[c], *map(euros, v)])
-            tot = [
-                sum(
-                    max(s.get(c, 0) * signe, 0) if c[0] == "4" else s.get(c, 0) * signe
-                    for c in lib
-                    if c.startswith(prefixes)
-                )
-                for s in soldes
-            ]
-            return [("titre", titre), *ls, ("total", ["", "Total", *map(euros, tot)])], tot
-
-        blocs = [
-            bloc("Trésorerie", ("5",), 1),
-            bloc("Provisions et avances", ("1",), -1),
-            bloc("Créances", ("4",), 1),
-            bloc("Dettes", ("4",), -1),
-        ]
-        g = [blocs[0][1][i] + blocs[2][1][i] for i in (0, 1)]
-        d = [blocs[1][1][i] + blocs[3][1][i] for i in (0, 1)]
-        corps = [l for b in blocs for l in b[0]] + [
-            ("total", ["", "Trésorerie + créances", *map(euros, g)]),
-            ("total", ["", "Provisions + dettes", *map(euros, d)]),
-        ]
-        if g != d:
-            note += f'<p class="alerte">Écart de {euros(g[1] - d[1])} € au {fr(fins[1])}, issu des écritures de la reprise ou de charges non encore réparties.</p>'
-        html = table(["Compte", "Intitulé", f"Au {fr(fins[0])}", f"Au {fr(fins[1])}"], corps, 2)
-        titre = "Annexe 1 : état financier"
-    elif numero == 2:
-        cols, prod, corps = (
-            _colonnes(db, annee),
-            [_realise(db, annee - 1, "7"), None, _realise(db, annee, "7"), None, None],
-            [],
-        )
-
-        def groupe(titre, filtre, sources, total):
-            comptes = sorted({k[0] for s in sources if s for k, v in s.items() if v and filtre(k[0])})
-            ligne = lambda c: [sum(v for k, v in (s or {}).items() if k[0] == c) for s in sources]
-            corps.append(("titre", titre))
-            corps.extend([c, lib[c], *map(ou_vide, ligne(c))] for c in comptes)
-            t = [sum(v for k, v in (s or {}).items() if filtre(k[0])) for s in sources]
-            corps.append(("total", ["", total, *map(euros, t)]))
-            return t
-
-        ch = groupe(
-            "Charges pour opérations courantes",
-            lambda c: not c.startswith(TRAVAUX),
-            cols,
-            "Total des charges courantes",
-        )
-        prod[1], prod[3], prod[4] = ({(m.reglage(db, "compte_appel"), 0): t} for t in (ch[1], ch[3], ch[4]))
-        pr = groupe(
-            "Produits pour opérations courantes",
-            lambda c: not c.startswith(PRODUITS_TRAVAUX),
-            prod,
-            "Total des produits courants",
-        )
-        corps.append(("total", ["", "Solde courant (produits moins charges)", *(euros(b - a) for a, b in zip(ch, pr))]))
-        ch = groupe(
-            "Charges pour travaux et opérations exceptionnelles",
-            lambda c: c.startswith(TRAVAUX),
-            cols,
-            "Total travaux et exceptionnel",
-        )
-        pr = groupe(
-            "Produits pour travaux et opérations exceptionnelles",
-            lambda c: c.startswith(PRODUITS_TRAVAUX),
-            prod,
-            "Total des produits travaux",
-        )
-        corps.append(("total", ["", "Solde travaux (produits moins charges)", *(euros(b - a) for a, b in zip(ch, pr))]))
-        html, titre = table(["Compte", "Intitulé", *_tetes(annee)], corps, 2), "Annexe 2 : compte de gestion général"
-    elif numero in (3, 4):
-        filtre = (lambda c: not c.startswith(TRAVAUX)) if numero == 3 else (lambda c: c.startswith(TRAVAUX))
-        cols, cles, corps, tot = _colonnes(db, annee), _cles(db), [], [0] * 5
-        ks = sorted({k for s in cols for k, v in s.items() if v and filtre(k[0])}, key=lambda k: (k[1], k[0]))
-        for cle in sorted({k[1] for k in ks}):
-            corps.append(("titre", cles.get(cle, "Sans clé")))
-            t = [0] * 5
-            for k in (k for k in ks if k[1] == cle):
-                v = [s.get(k, 0) for s in cols]
-                corps.append([k[0], lib[k[0]], *map(ou_vide, v)])
-                t = [a + b for a, b in zip(t, v)]
-            corps.append(("total", ["", "Total de la clé", *map(euros, t)]))
-            tot = [a + b for a, b in zip(tot, t)]
-        corps.append(("total", ["", "Total des charges nettes", *map(euros, tot)]))
-        html = table(["Compte", "Intitulé", *_tetes(annee)], corps, 2)
-        titre = (
-            "Annexe 3 : opérations courantes par clé"
-            if numero == 3
-            else "Annexe 4 : travaux et opérations exceptionnelles par clé"
-        )
-    elif numero == 5:
-        html = table(
-            ["Travaux", "Votés", "Payés", "Réalisés", "Appels reçus", "Solde en attente", "Subventions à recevoir"],
-            [[" "] * 7 for _ in range(12)],
-            1,
-            "presence",
-        )
-        titre = "Annexe 5 : travaux votés non clôturés (à compléter à la main)"
-    else:
-        raise Erreur("Annexe inconnue.")
-    return page(
-        titre, feuille(entete(p, titre, f"Exercice du {fr(ex['debut'])} au {fr(ex['fin'])}") + note + html), True
-    )
 
 
 def budget(db, annee, seul=False):

@@ -63,7 +63,11 @@ Le bouton **Annuler la clôture** rouvre le dernier exercice clôturé, pour ajo
 
 ## 8.6 Envoyer les comptes et les faire approuver
 
-La page **Répartition et clôture** donne les documents à joindre à la convocation : le **Relevé des dépenses** et les annexes comptables. L'annexe 5, qui concerne les travaux votés et non terminés, se remplit à la main. **Envoyer ces comptes par mail** les expédie au conseil syndical ou aux copropriétaires.
+La page **Répartition et clôture** donne les documents à joindre à la convocation : le **Relevé des dépenses** et les annexes comptables. Un message en haut de la page dit si les totaux des annexes concordent, ou ce qu'il reste à corriger. L'annexe 1 est définitive seulement après la clôture.
+
+Sans travaux, les annexes 4 et 5 indiquent « Néant ». Si votre assemblée a voté des travaux qui ne sont pas terminés, ouvrez l'annexe 5 : un lien donne le tableau à compléter à la main. Décochez alors l'annexe 5 dans la convocation et joignez votre tableau.
+
+Les cinq annexes sont cochées d'avance dans la convocation d'une nouvelle assemblée annuelle. **Envoyer ces comptes par mail** les expédie au conseil syndical ou aux copropriétaires.
 
 **Quand envoyer les décomptes individuels ?** Beaucoup de syndics clôturent avant l'assemblée, pour présenter des comptes définitifs, et réclament les compléments après l'approbation. Le bouton **3. Envoyer par mail** reste disponible.
 

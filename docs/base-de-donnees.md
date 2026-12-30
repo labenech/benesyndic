@@ -486,7 +486,7 @@ Assemblées générales, préparées ou passées.
 | `annee` | exercice dont les comptes sont à approuver ; le budget à voter est celui de l'année `annee` + 2 |
 | `convoquee_le` | date de la convocation |
 | `consultation` | quand et comment consulter les pièces justificatives |
-| `pieces` | pièces jointes éditées par l'application, séparées par des virgules : `annexe1` à `annexe4`, `depenses`, `budget`, `repartition` |
+| `pieces` | pièces jointes éditées par l'application, séparées par des virgules : `annexe1` à `annexe5`, `depenses`, `budget`, `repartition` |
 | `autres_pieces` | pièces à joindre soi-même, une par ligne |
 | `president`, `scrutateurs`, `secretaire` | bureau de séance, texte libre |
 | `ouverture`, `cloture` | heures réelles de la séance |

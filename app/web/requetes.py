@@ -23,6 +23,7 @@ from web.lectures import export_csv
 from web.routes import BASE_ENTIERE, DIRECT, ECRITURE, LECTURE
 
 INCONNUE = "Cette copropriété n'existe pas sur ce PC. Revenez à l'accueil de BénéSyndic."
+LIMITE = 1 << 30  # octets : une sauvegarde complète, avec ses factures, passe largement
 HTML = "text/html; charset=utf-8"
 TYPES = {".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".html": "text/html"}
 
@@ -197,11 +198,25 @@ class Requete(BaseHTTPRequestHandler):
     def do_POST(self):
         self.executer(self.modifier)
 
+    def corps(self):
+        """Contenu de la requête. Au-delà de la limite, il est reçu sans être gardé, pour que le navigateur affiche le refus."""
+        try:
+            reste = int(self.headers.get("Content-Length", 0))
+        except ValueError:
+            reste = -1
+        if reste < 0:
+            raise Erreur("Requête invalide.")
+        if reste <= LIMITE:
+            return self.rfile.read(reste)
+        while reste > 0 and (lu := len(self.rfile.read(min(reste, 1 << 20)))):
+            reste -= lu
+        raise Erreur(f"Envoi trop volumineux : la limite est de {LIMITE >> 20} Mo.")
+
     def modifier(self):
         """Répond à une requête POST : une action longue, une action sur la base entière, ou un enregistrement."""
         if self.headers.get("Content-Type", "").split(";")[0] != "application/json":
             raise Erreur("Requête invalide.")
-        d = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))
+        d = json.loads(self.corps())
         chemin = self.copropriete(self.path)
         nom = chemin[5:]
         if self.nouvelle:

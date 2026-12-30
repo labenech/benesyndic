@@ -4,6 +4,7 @@ import csv
 import io
 import os
 
+import annexes
 import assemblee
 import base
 import configuration
@@ -505,13 +506,19 @@ def _rappels_banque(db, annee):
     )
 
 
+def _annexes(db, annee):
+    """Ce qui empêche encore d'envoyer les annexes comptables."""
+    return [x for _, x in annexes.controles(db, annee)]
+
+
 def api_repartition(db, q):
     """Répartition d'un exercice, avec les arrondis et ce qu'il reste à faire avant la clôture."""
     a = int(q["annee"])
     ex = db.execute("SELECT * FROM exercice WHERE annee=?", (a,)).fetchone()
     if ex and ex["cloture_le"] and not un(db, "SELECT 1 FROM cloture_solde WHERE annee=?", a):
-        return dict(annee=a, ancienne=True, cloture_le=ex["cloture_le"])
+        return dict(annee=a, ancienne=True, cloture_le=ex["cloture_le"], annexes=_annexes(db, a))
     return m.calculer_repartition(db, a) | dict(
+        annexes=_annexes(db, a),
         arrondis=m.arrondis(db, a),
         rappels=[] if ex and ex["cloture_le"] else m.rappels_cloture(db, a) + _rappels_banque(db, a),
     )
