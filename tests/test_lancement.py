@@ -25,13 +25,19 @@ class TestLancement(Copropriete):
         deux.post_a = lambda db, d: None
         self.assertRaisesRegex(RuntimeError, "post_a", routes._fonctions, "post_", un, deux)
 
+    def _demarre(self, python):
+        try:
+            return subprocess.run([str(python), "-c", ""], capture_output=True, timeout=60).returncode == 0
+        except OSError:
+            return False
+
     @unittest.skipUnless(os.name == "nt", "lanceur propre à Windows")
     def test_lanceur_windows(self):
         """Le lanceur passe au Python suivant quand le premier ne démarre pas."""
         systeme = os.path.join(os.environ["SystemRoot"], "System32")
         sans_py = {k: v for k, v in os.environ.items() if not k.upper().startswith("PY")}
         en_panne = sans_py | {"PY_PYTHON3": "3.99"}  # « py -3 » existe, mais ne trouve pas ce Python
-        python = os.path.dirname(sys.executable)
+        python = sys.base_prefix  # le vrai Python : celui d'un environnement virtuel ne marche que dans son dossier
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
             dossier = pathlib.Path(d, "Bénévole & co")
             (dossier / "app").mkdir(parents=True)
@@ -42,6 +48,8 @@ class TestLancement(Copropriete):
             vide.mkdir()
             lien = local / "Programs" / "Python" / "Python399"
             subprocess.run(["cmd", "/c", "mklink", "/J", str(lien), python], check=True, capture_output=True)
+            # Le Python du Microsoft Store, par exemple, ne démarre pas depuis un autre dossier.
+            ailleurs = self._demarre(lien / "python.exe")
             windows = f"{os.environ['SystemRoot']};{systeme}"
             for nom, env, attendu in (
                 ("ordinaire", sans_py | {"PATH": f"{python};{windows}"}, "DEMARRE"),
@@ -54,6 +62,8 @@ class TestLancement(Copropriete):
                 ),
             ):
                 with self.subTest(nom):
+                    if nom == "hors du PATH" and not ailleurs:
+                        self.skipTest("ce Python ne démarre pas depuis un autre dossier")
                     r = subprocess.run(
                         ["cmd", "/c", LANCEUR.name],
                         cwd=dossier,
