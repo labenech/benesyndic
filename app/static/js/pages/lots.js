@@ -6,6 +6,11 @@ import {enregistrer} from "../outils/navigation.js";
 import {envoyer} from "../outils/serveur.js";
 import {fr, h, html, nb, nombre} from "../outils/texte.js";
 
+// Le syndicat peut acquérir un lot : sa fiche se crée alors toute seule, si elle n'existe pas encore.
+const proprietaires = () =>
+  oCopros("numero", "", "Choisir") +
+  (S.coproprietaires.some(c => c.syndicat) ? "" : options([["syndicat", "Le syndicat des copropriétaires lui-même"]]));
+
 function blocLots({K, COL, v}) {
   return html`<div class="bloc">
     ${
@@ -74,7 +79,7 @@ function blocVente() {
     </p>
     <form id="ven">
       ${choix("lot", "Lot", options(S.lots.map(l => [l.numero, `Lot ${l.numero}, ${nomCopro(l.coproprietaire)}`])))}
-      ${choix("acquereur", "Acquéreur", oCopros("numero", "", "Choisir"), "required")}
+      ${choix("acquereur", "Acquéreur", proprietaires(), "required")}
       ${champ("date", "Date de la vente", S.aujourdhui, 'type="date" required', "court")}<button>
         Enregistrer la vente
       </button>
@@ -121,7 +126,7 @@ function blocNouveauLot() {
     <h2>Ajouter un lot</h2>
     <form id="lot">
       ${champ("numero", "N° du nouveau lot", "", 'type="number" min="1" required', "court")}
-      ${choix("coproprietaire", "Copropriétaire", oCopros("numero", "", "Choisir"), "required")}<button class="second">
+      ${choix("coproprietaire", "Copropriétaire", proprietaires(), "required")}<button class="second">
         Ajouter le lot
       </button>
     </form>

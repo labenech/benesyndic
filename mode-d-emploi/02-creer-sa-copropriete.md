@@ -51,7 +51,7 @@ Page **Copropriétaires**, bloc **Nouveau copropriétaire**.
 
 1. Remplissez la civilité, le nom et l'adresse. Pour un couple, utilisez aussi les cases de la deuxième personne.
 2. Corrigez la **Date d'entrée** : l'application propose la date du jour. Mettez la date d'achat ou, à défaut, le premier jour de l'exercice.
-3. Laissez la **Qualité** sur « Copropriétaire ». L'autre choix, « Syndicat des copropriétaires », sert aux lots qui appartiennent au syndicat lui-même. Ils ne reçoivent pas d'appels et ne votent pas.
+3. Si vous le souhaitez, indiquez dans **Occupation** si la personne habite sur place ou loue ses lots. C'est une simple information.
 4. Indiquez le mail principal, puis, si besoin, les autres adresses dans **Mails de publipostage**, une par ligne.
 5. Cliquez sur **Enregistrer**, puis passez au suivant.
 

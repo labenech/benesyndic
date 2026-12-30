@@ -109,6 +109,24 @@ class TestVentes(Copropriete):
         parts = {x["compte"]: x for x in etat_date.parts_par_lot(db, "2030-06-15")}
         self.assertEqual((parts["103100"]["lots"][3], parts["105000"]["lots"]), (2000, {1: 1500, 2: 1500}))
 
+    def test_lot_du_syndicat(self):
+        """La fiche du syndicat se crée à la vente, et reste celle du syndicat quand on la modifie."""
+        from web import fiches
+
+        db = self.db
+        fiches.post_vente(db, dict(lot=3, acquereur="syndicat", date="2030-06-10"))
+        lire = lambda k: db.execute(f"SELECT {k} FROM coproprietaire WHERE syndicat").fetchall()
+        numero = lire("numero")[0][0]
+        self.assertEqual(m.proprietaires(db, "2030-06-11")[3], numero)
+        fiches.post_lot(db, dict(numero=9, coproprietaire="syndicat"))
+        modifier = lambda n, **v: fiches.post_fiche(db, dict(table="coproprietaire", id=n, valeurs=v))
+        modifier(numero, nom="Syndicat", syndicat="0", occupation="loue")
+        self.assertEqual([tuple(x) for x in lire("nom, occupation")], [("Syndicat", "")])
+        modifier("1", occupation="loue", syndicat="1")
+        self.assertEqual(len(lire("numero")), 1)
+        self.assertEqual(db.execute("SELECT occupation FROM coproprietaire WHERE numero='1'").fetchone()[0], "loue")
+        self.assertRaises(m.Erreur, modifier, "1", occupation="autre")
+
     def test_vente_avant_l_assemblee(self):
         """La différence de charges va à celui qui est copropriétaire le jour de l'assemblée, jamais les impayés du vendeur."""
 

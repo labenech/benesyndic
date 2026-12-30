@@ -47,6 +47,8 @@ Attendez l'avis de mutation du notaire, puis :
 3. Page **Lots et tantièmes**, dans **Enregistrer une vente**, choisissez le lot, l'acquéreur et la date de la vente. Cliquez sur **Enregistrer la vente**.
 4. Recommencez pour chaque lot vendu, cave et parking compris.
 
+Si c'est le syndicat des copropriétaires qui achète le lot, ne créez pas de fiche : choisissez **Le syndicat des copropriétaires lui-même** comme acquéreur. Ce lot n'est alors plus appelé et ne vote plus.
+
 ![L'enregistrement d'une vente](images/vente.png)
 
 Quand le vendeur n'a plus de lot, il passe dans les **Anciens**. Son compte et sa dette restent visibles.

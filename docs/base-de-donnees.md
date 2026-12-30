@@ -89,6 +89,7 @@ Copropriétaires actuels et anciens.
 | `compte` | → `compte`, un compte propre à chacun |
 | `entree`, `sortie` | dates d'entrée et de sortie, vides si elles sont inconnues |
 | `syndicat` | `1` pour le syndicat lui-même, quand il possède des lots : ils ne sont ni appelés ni comptés dans les votes |
+| `occupation` | pour information : vide (non renseigné), `habite`, `loue` ou `mixte` |
 
 ### `lot`
 

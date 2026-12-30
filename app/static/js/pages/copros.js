@@ -6,6 +6,13 @@ import {estActuel, premierExercice, S} from "../outils/etat.js";
 import {fr, h, html} from "../outils/texte.js";
 import {lienCompte, titre} from "../outils/composants.js";
 
+const OCCUPATIONS = {
+  "": "Non renseigné",
+  habite: "Habite sur place",
+  loue: "Loue ses lots",
+  mixte: "Habite et loue",
+};
+
 let vueCopros = "actuels";
 
 enQuittant(() => {
@@ -28,15 +35,7 @@ export function pageCopros() {
       ["nom2", "Nom et prénom (2e personne)"],
       ["entree", "Date d'entrée", 'type="date"', "court"],
       ["sortie", "Date de sortie", 'type="date"', "court"],
-      [
-        "syndicat",
-        "Qualité",
-        [
-          ["0", "Copropriétaire"],
-          ["1", "Syndicat des copropriétaires"],
-        ],
-        "court",
-      ],
+      ["occupation", "Occupation", Object.entries(OCCUPATIONS)],
       ["adresse1", "Adresse"],
       ["adresse2", "Complément"],
       ["cp", "Code postal", "", "court"],
@@ -67,7 +66,10 @@ export function pageCopros() {
       c =>
         html`<td>${h(c.numero)}</td>
           <td>${lienCompte(c.compte)}</td>
-          <td><a href="#comptes/${h(c.compte)}">${h(c.intitule)}</a></td>
+          <td>
+            <a href="#comptes/${h(c.compte)}">${h(c.intitule)}</a
+            >${c.occupation ? html`<br /><small>${h(OCCUPATIONS[c.occupation])}</small>` : ""}
+          </td>
           <td>${c.entree ? fr(c.entree) : c.origine ? `présent en ${premierExercice()}` : ""}</td>
           <td>${fr(c.sortie)}</td>
           <td>${h(c.lots || "aucun")}${c.syndicat ? html`<br /><small>hors appels et votes</small>` : ""}</td>
@@ -83,9 +85,15 @@ export function pageCopros() {
     pageCopros();
   });
   brancher("coproprietaire", "numero", liste, cols);
+  // Le syndicat des copropriétaires, qui peut posséder un lot, n'habite ni ne loue.
+  const occupation = $('[name="occupation"]').closest("label");
+  sur("[data-e]", "click", b => {
+    occupation.hidden = Boolean(liste.find(c => c.numero === b.dataset.e).syndicat);
+  });
   // Un nouveau copropriétaire est supposé entrer aujourd'hui ; la date reste modifiable.
   const e = $('[name="entree"]'),
     neuf = () => {
+      occupation.hidden = false;
       e.value = S.aujourdhui;
     };
   neuf();
