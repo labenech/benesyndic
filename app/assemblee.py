@@ -35,6 +35,7 @@ PIECES = {
     "annexe2": ("Compte de gestion général (annexe 2)", "annexe", dict(numero="2")),
     "annexe3": ("Opérations courantes par clé (annexe 3)", "annexe", dict(numero="3")),
     "annexe4": ("Travaux et opérations exceptionnelles (annexe 4)", "annexe", dict(numero="4")),
+    "annexe5": ("Travaux votés non clôturés (annexe 5)", "annexe", dict(numero="5")),
     "depenses": ("Relevé général des dépenses", "depenses", {}),
     "budget": ("Projet de budget prévisionnel", "budget", {}),
     "repartition": ("Répartition individuelle", "repartition", {}),
@@ -625,7 +626,7 @@ def creer(db, d):
         v = (
             dict(
                 consultation="sur rendez-vous à convenir avec le syndic, pendant les heures ouvrables, jusqu'à la veille de l'assemblée",
-                pieces="annexe1,annexe2,depenses,budget" if v["nature"] == "annuelle" else "",
+                pieces="annexe1,annexe2,annexe3,annexe4,annexe5,depenses,budget" if v["nature"] == "annuelle" else "",
             )
             | v
         )

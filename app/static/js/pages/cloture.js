@@ -143,6 +143,7 @@ export async function pageCloture() {
         Envoyer ces comptes par mail
       </button>
     </div>
+    ${R.annexes.length ? message(`<b>Annexes comptables :</b> ${R.annexes.map(h).join("<br>")}`) : message("Annexes comptables : les totaux concordent.", "ok")}
   </div>`;
   if (R.ancienne)
     c += message(`L'exercice ${a} vient de la reprise. Ses courriers de répartition sont dans vos archives PDF.`, "ok");

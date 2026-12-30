@@ -66,6 +66,19 @@ class TestAppels(Copropriete):
         self.assertEqual(db.execute("SELECT cle FROM origine").fetchone()[0], "2029")
         db.close()
 
+    def test_petit_appel_saute(self):
+        """Un petit appel oublié est signalé, un arrondi de quelques centimes ne l'est pas."""
+        db = self.db
+        db.execute("DELETE FROM echeance")
+        for k, p in ((1, 25), (4, 25), (7, 25), (10, 25)):
+            db.execute("INSERT INTO echeance VALUES(2030,?,?)", (k, p))
+        m.valider_appel(db, "2030-01-01", "budget", "A1", "701001")
+        ex = m.exiger_ouvert(db, "2030-07-01")
+        for budget, manque in ((20000, {1: 5000}), (240, {1: 60}), (20, {})):
+            db.execute("UPDATE budget SET montant=?", (budget,))
+            db.execute("UPDATE ecriture SET credit=? WHERE compte='701001'", (budget // 4,))
+            self.assertEqual(m.appels_sautes(db, ex, 7), ([4], manque))
+
     def test_appel_saute(self):
 
         db = self.db

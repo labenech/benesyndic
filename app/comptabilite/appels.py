@@ -168,7 +168,7 @@ def appels_sautes(db, ex, mois=None):
         reste = sum(map(part, sautes)) - max(deja[r["cle"]] - sum(map(part, faits)), 0)
         if reste > 0:
             manque[r["cle"]] = reste
-    return sautes, manque if sum(manque.values()) > 100 else {}  # quelques centimes d'arrondi ne sont pas un oubli
+    return sautes, manque if sum(manque.values()) > 10 else {}  # quelques centimes d'arrondi ne sont pas un oubli
 
 
 def appels_rattrapes(db, ex):

@@ -10,6 +10,7 @@ import threading
 
 from commun import Copropriete  # isort: skip  (en premier : il indique où est l'application)
 
+import annexes
 import avances
 import base
 import configuration
@@ -22,7 +23,7 @@ import releves
 import restauration
 import utilitaires
 from comptabilite import outils
-from web import evolution, lectures
+from web import evolution, lectures, requetes
 
 
 class TestDonnees(Copropriete):
@@ -43,7 +44,7 @@ class TestDonnees(Copropriete):
                 documents.tantiemes(db),
                 documents.budget(db, a),
                 documents.repartition(db, a),
-                *(documents.annexe(db, n, a) for n in range(1, 6)),
+                *(annexes.annexe(db, n, a) for n in range(1, 6)),
             ):
                 self.assertIn("</html>", html)
             db.close()
@@ -431,6 +432,20 @@ class TestDonnees(Copropriete):
             (c["a_expliquer"], [e["montant"] for p in c["points"] if not p.get("normal") for e in p["ecritures"]]),
             (900, [900]),
         )
+
+    def test_envoi_trop_volumineux(self):
+        """Un envoi au-delà de la limite est refusé avec un message, sans être gardé en mémoire ni bloquer le serveur."""
+        with tempfile.TemporaryDirectory() as d:
+            appel, arreter = self._serveur(d)
+            avant = requetes.LIMITE
+            requetes.LIMITE = 2 << 20
+            try:
+                code, r = appel("/api/essai", dict(x="a" * (3 << 20)))
+                self.assertEqual((code, r["erreur"]), (400, "Envoi trop volumineux : la limite est de 2 Mo."))
+                self.assertEqual(appel("/api/ping")[0], 200)
+            finally:
+                requetes.LIMITE = avant
+                arreter()
 
     def test_plusieurs_coproprietes(self):
 
