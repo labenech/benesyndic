@@ -225,6 +225,11 @@ function agPreparer(z, A, a, refaire) {
           )}
           ${choix("majorite", "Majorité", options(M, "24"), "", "court")}
           ${choix("cle", "Votent", oCles("", "Tous les copropriétaires"))}
+          <label id="candidat" hidden
+            >Candidat<select>
+              ${options([...A.personnes.map(x => [x, x]), ["*", "Autre personne"]], "", "À choisir")}
+            </select></label
+          >
           ${champ("titre", "Intitulé", "", 'required maxlength="200"', "plein")}
           ${zone("texte", "Projet de résolution (une ligne qui commence par un tiret devient une puce)", "", 6)}
           <label class="case"
@@ -242,6 +247,26 @@ function agPreparer(z, A, a, refaire) {
   let id = null;
   const f = $("#q"),
     E = f.elements;
+  // Pour « Élection de … », le nom choisi remplace celui de l'intitulé et du texte.
+  const CANDIDAT = "Élection de ",
+    listeC = $("#candidat select"),
+    nomC = () => E.titre.value.slice(CANDIDAT.length).trim();
+  const montrerCandidat = () => {
+    const vote = E.titre.value.startsWith(CANDIDAT);
+    $("#candidat").hidden = !vote;
+    listeC.value = !vote || nomC() === "…" || !nomC() ? "" : A.personnes.includes(nomC()) ? nomC() : "*";
+  };
+  listeC.addEventListener("change", () => {
+    if (listeC.value === "*") {
+      E.titre.focus();
+      return dire("Écrivez le nom de cette personne dans l'intitulé et dans le texte.");
+    }
+    const avant = nomC(),
+      nom = listeC.value || "…";
+    if (avant) E.texte.value = E.texte.value.replaceAll(avant, nom);
+    E.titre.value = CANDIDAT + nom;
+  });
+  E.titre.addEventListener("change", montrerCandidat);
   E.modele.addEventListener("change", () => {
     const x = A.modeles.find(y => y.code === E.modele.value);
     if (x) {
@@ -250,6 +275,7 @@ function agPreparer(z, A, a, refaire) {
       E.majorite.value = x.majorite;
       E.sous.checked = x.code === "candidat";
     }
+    montrerCandidat();
   });
   sur("[data-mod]", "click", b => {
     const r = A.resolutions.find(x => x.id === Number(b.dataset.mod));
@@ -260,6 +286,7 @@ function agPreparer(z, A, a, refaire) {
     E.majorite.value = r.majorite;
     E.cle.value = r.cle ?? "";
     E.sous.checked = Boolean(r.sous);
+    montrerCandidat();
     $("#bloc-q h2").textContent = `Modifier : ${r.repere}) ${r.titre}`;
     $("#annuler-q").hidden = false;
     $("#bloc-q").scrollIntoView({behavior: "smooth"});
@@ -464,10 +491,15 @@ function agPresences(z, A, a, refaire) {
       </div>
       <div class="bloc">
         <form id="bureau">
-          ${agNoms(P)} ${champ("president", "Président de séance", a.president, 'list="noms-ag"')}
-          ${champ("scrutateurs", "Scrutateur(s)", a.scrutateurs, 'list="noms-ag"')}
-          ${champ("secretaire", "Secrétaire", a.secretaire, 'list="noms-ag"')}<button>Enregistrer le bureau</button>
+          ${agPersonne(A, "president", "Président de séance", a.president)}
+          ${agScrutateurs(a.scrutateurs)
+            .map((nom, i) => agPersonne(A, "scrutateurs", i ? "Autre scrutateur" : "Scrutateur", nom))
+            .join("")}
+          ${agPersonne(A, "secretaire", "Secrétaire", a.secretaire)}<button>Enregistrer le bureau</button>
         </form>
+        <p class="sous suite">
+          Les noms viennent des fiches des copropriétaires. Pour quelqu'un d'autre, choisissez « Autre personne ».
+        </p>
         <div class="actions">${lien("Feuille de présence", "presence", {id: a.id})}</div>
       </div>` + agPoints(A);
   // Le mandataire est obligatoire : on le demande avant d'enregistrer « Représenté ».
@@ -525,14 +557,44 @@ function agPresences(z, A, a, refaire) {
     }
     await refaire();
   });
+  sur("#bureau [data-qui]", "change", liste => {
+    const autre = liste.value === "*";
+    saisie(liste).closest("label").hidden = !autre;
+    if (autre) saisie(liste).focus();
+  });
   sur("#bureau", "submit", async f => {
-    await envoyer("assemblee_modifier", {id: a.id, valeurs: champs(f)});
+    const noms = qui => [...new Set($$(`[data-qui="${qui}"]`, f).map(personneChoisie).filter(Boolean))].join(", ");
+    await envoyer("assemblee_modifier", {
+      id: a.id,
+      valeurs: {president: noms("president"), scrutateurs: noms("scrutateurs"), secretaire: noms("secretaire")},
+    });
     await refaire("Bureau enregistré.");
   });
 }
 
-const agNoms = P =>
-  html`<datalist id="noms-ag">${P.map(p => html`<option value="${h(p.nom)}"></option>`).join("")}</datalist>`;
+/** Choix d'une personne dans les fiches des copropriétaires, ou d'une autre dont on écrit le nom. */
+const agPersonne = (A, qui, lib, nom) => {
+  const autre = Boolean(nom) && !A.personnes.includes(nom);
+  return html`<label
+      >${h(lib)}<select data-qui="${qui}">
+        ${options([...A.personnes.map(x => [x, x]), ["*", "Autre personne"]], autre ? "*" : nom, "À désigner")}
+      </select></label
+    ><label ${autre ? "" : "hidden"}
+      >Nom de cette personne<input value="${h(autre ? nom : "")}" maxlength="120"
+    /></label>`;
+};
+
+const saisie = liste => $("input", liste.closest("label").nextElementSibling);
+const personneChoisie = liste => (liste.value === "*" ? saisie(liste).value.trim() : liste.value);
+
+/** Les scrutateurs déjà désignés, et une ligne de plus. */
+const agScrutateurs = texte => [
+  ...texte
+    .split(/\s*[,;]\s*|\s+et\s+(?=(?:M|Mme|Mlle)\b)/)
+    .map(x => x.trim())
+    .filter(Boolean),
+  "",
+];
 
 const VOTES_AG = [
   ["pour", "Pour"],

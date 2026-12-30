@@ -185,6 +185,16 @@ class TestAssemblees(Copropriete):
         a = ag.creer(db, dict(date="2030-06-30", cle=1, source="habituel"))
         titres = [r["titre"] for r in ag.etat(db, a)["resolutions"]]
         self.assertEqual([t for t in titres if t.startswith("Élection de ")], ["Élection de LEFÈVRE Anne"])
+        # Un couple compte pour deux personnes ; les questions reprises prennent aussi le nom de la fiche.
+        self.assertTrue({"LEFÈVRE Anne", "ROCHE Paul"} <= set(ag.personnes(db)))
+        db.execute(
+            "UPDATE resolution SET titre='Élection de M. Roche', texte='Élit M. Roche.' WHERE titre LIKE 'Élection de LEF%'"
+        )
+        b = ag.creer(db, dict(date="2031-06-30", cle=1, source=str(a)))
+        self.assertIn(
+            ("Élection de ROCHE Paul", "Élit ROCHE Paul."),
+            [(r["titre"], r["texte"]) for r in ag.etat(db, b)["resolutions"]],
+        )
         # Le compte suit la fiche, même quand seul le second nom change.
         api.post_fiche(db, dict(table="coproprietaire", id=numero, valeurs=dict(nom2="MARCHAND Paul")))
         libelle = "SELECT libelle FROM compte WHERE numero=(SELECT compte FROM coproprietaire WHERE numero=?)"
