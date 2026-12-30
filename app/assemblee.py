@@ -10,6 +10,7 @@ import re
 
 import metier as m
 from metier import Erreur, lignes, un
+from releves import majuscules
 
 MAJORITES = {
     "24": "majorité art. 24",
@@ -612,6 +613,27 @@ def _annee_suivante(texte, ecart):
     )
 
 
+def _conseil(db):
+    """Membres du conseil syndical notés au carnet, sous le nom de leur fiche de copropriétaire.
+
+    Une personne sans fiche, partie, ou qui peut correspondre à deux fiches n'est pas proposée.
+    """
+    mots = lambda t: set(re.findall(r"\w+", majuscules(t))) - {"M", "MR", "MME", "MLLE", "MONSIEUR", "MADAME", "ET"}
+    fiches = [
+        (nom, mots(nom))
+        for r in db.execute("SELECT nom, nom2 FROM coproprietaire WHERE sortie='' ORDER BY numero")
+        for nom in r
+        if nom
+    ]
+    noms = []
+    for (objet,) in db.execute("SELECT objet FROM carnet WHERE rubrique='Conseil syndical' ORDER BY id"):
+        dits = mots(objet)
+        trouves = [nom for nom, siens in fiches if dits and siens and (dits <= siens or siens <= dits)]
+        if len(trouves) == 1 and trouves[0] not in noms:
+            noms += trouves
+    return noms
+
+
 def creer(db, d):
     """Crée une assemblée, avec les questions habituelles ou celles d'une assemblée précédente."""
     v = dict(nature="annuelle", heure="", lieu="") | _valider(db, d)
@@ -641,7 +663,7 @@ def creer(db, d):
             )
     elif source == "habituel":
         par, rang = {x["code"]: x for x in modeles(db, v["annee"])}, 0
-        conseil = [r[0] for r in db.execute("SELECT objet FROM carnet WHERE rubrique='Conseil syndical' ORDER BY id")]
+        conseil = _conseil(db)
         for code in HABITUEL:
             rang += 1
             _inserer(db, ident, rang, par[code])

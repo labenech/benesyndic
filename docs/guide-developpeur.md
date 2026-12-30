@@ -75,6 +75,10 @@ Un nouveau document s'ajoute dans la liste `DOCUMENTS` de `app/web/catalogue.py`
   [base-de-donnees.md](base-de-donnees.md).
 - **Date du jour** : employez `aujourdhui()`. Les tests la remplacent avec `outils.horloge`.
 - **Mails** : aucun test n'envoie de message.
+- **Noms de personnes** : un nom ne paraît que là où un copropriétaire est désigné, et il vient de sa fiche
+  (`coproprietaire.nom_complet`, repris par le libellé de son compte). Les coordonnées du syndic viennent seulement de
+  « Coordonnées et courriers », et il signe « Le syndic ». Ce qui est saisi dans le carnet d'entretien ne sort que dans
+  ce carnet.
 - **Données** : seulement des données inventées, dans le code, les tests, les images et les tickets.
 
 ## Style

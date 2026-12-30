@@ -119,7 +119,7 @@ def post_fiche(db, d):
         n = db.execute(f"UPDATE {t} SET {','.join(k + '=?' for k in v)} WHERE {cle}=?", (*v.values(), ident)).rowcount
         if not n:
             raise Erreur("Fiche introuvable.")
-        if "nom" in v:
+        if "nom" in v or "nom2" in v:
             nom = "nom_complet" if t == "coproprietaire" else "nom"
             db.execute(
                 f"UPDATE compte SET libelle=(SELECT {nom} FROM {t} WHERE {cle}=?) WHERE numero=(SELECT compte FROM {t} WHERE {cle}=?)",
