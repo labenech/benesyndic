@@ -14,7 +14,7 @@ et les documents que vous choisissez de mettre dans l'extranet.
 
 ### Au quotidien
 
-- **Vous déposez vos factures PDF, elle les lit.** Fournisseur, date, numéro, montant et TVA sont préremplis, vous vérifiez et validez. Si la facture est un papier scanné, vous tapez vous-même le montant et la date. Dans les deux cas, le PDF est conservé avec l'écriture.
+- **Vous déposez vos factures PDF, elle les lit.** Fournisseur, date, numéro, montant et TVA sont préremplis, vous vérifiez et validez. Il n'y a pas d'OCR (reconnaissance de texte) : pour une facture scannée en simple image, vous tapez vous-même le montant et la date. Dans les deux cas, le PDF est conservé avec l'écriture.
 - **Vous déposez le relevé de banque, elle fait le rapprochement.** Elle reconnaît les virements des copropriétaires, propose de les enregistrer, contrôle le solde et montre ce qui manque.
 - **Les appels de fonds se calculent tout seuls** d'après le budget voté et les tantièmes. Vous prévisualisez, vous validez, les documents sont créés. Un appel oublié est signalé.
 - **Tout part par mail, chacun avec son document** : appels, relances et comptes de fin d'année, avec Thunderbird ou en envoi direct. L'historique des envois est gardé et un document perdu se renvoie à tout moment.
