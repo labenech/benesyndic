@@ -291,23 +291,46 @@ def _annexe2(db, annee, lib):
     return table(["Compte", "Intitulé", *_tetes(annee)], corps, 2, "", GROUPES) + _note_fonds(db, annee, (0, 1))
 
 
+def _cotisation_en_charge(db, annee):
+    """Cotisation au fonds de travaux passée en charge pendant un exercice, comme le faisaient d'anciennes comptabilités."""
+    ex = db.execute("SELECT * FROM exercice WHERE annee=?", (annee,)).fetchone()
+    return sum(
+        e["debit"] - e["credit"]
+        for e in (m.mouvements_exercice(db, ex, "6") if ex else [])
+        if est_travaux(e["compte"]) and e["contrepartie"].startswith("105")
+    )
+
+
+def _cotisation_directe(db, annee):
+    """Vrai si la cotisation d'un exercice est appelée directement au crédit du fonds de travaux."""
+    return un(
+        db,
+        """SELECT 1 FROM ecriture e JOIN exercice x ON e.date BETWEEN x.debut AND x.fin
+        WHERE x.annee=? AND e.journal='AP' AND e.compte LIKE '105%' AND e.credit>0 LIMIT 1""",
+        annee,
+    )
+
+
 def _note_fonds(db, annee, recul):
-    """L'ancienne pratique passait la cotisation au fonds de travaux en charge : l'annexe le précise."""
+    """Explique une cotisation au fonds de travaux présentée en charge dans une des colonnes réalisées."""
     notes = []
     for a in sorted(annee - r for r in recul):
-        ex = db.execute("SELECT * FROM exercice WHERE annee=?", (a,)).fetchone()
-        s = sum(
-            e["debit"] - e["credit"]
-            for e in (m.mouvements_exercice(db, ex, "6") if ex else [])
-            if est_travaux(e["compte"]) and e["contrepartie"].startswith("105")
-        )
-        if s:
-            notes.append(f"{euros(s)} € en {a}")
-    return (
-        f"<p>Les charges pour travaux comprennent des cotisations au fonds de travaux : {' et '.join(notes)}.</p>"
-        if notes
-        else ""
-    )
+        if not (s := _cotisation_en_charge(db, a)):
+            continue
+        # Les appels dépassent le budget courant d'au moins la cotisation : elle y était comprise.
+        appels = _somme([_realise(db, a, "7")], lambda c: c.startswith("701"))[0]
+        courant = _somme([_budget(db, a)], lambda c: not est_travaux(c))[0]
+        comprise = not _cotisation_directe(db, a) and courant and appels >= courant + s
+        note = f"En {a}, la cotisation de {euros(s)} € au fonds de travaux a été présentée en charges pour travaux"
+        note += " et dans les appels de fonds sur budget." if comprise else "."
+        if _cotisation_directe(db, a + 1) and not _cotisation_en_charge(db, a + 1):
+            note += f" Depuis {a + 1}, elle est portée directement au fonds de travaux."
+            if comprise:
+                note += (
+                    " Ce changement de présentation ne modifie ni le fonds de travaux, ni le solde des copropriétaires."
+                )
+        notes.append(f"<p>{note}</p>")
+    return "".join(notes)
 
 
 def _par_cle(db, sources, garde):

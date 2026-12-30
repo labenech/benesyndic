@@ -102,6 +102,16 @@ class TestAnnexes(Copropriete):
         self.assertIn("écart de 0,12 €", textes)
 
     def test_cotisation_en_charge(self):
-        """Une ancienne cotisation au fonds de travaux passée en charge est expliquée."""
+        """Une ancienne cotisation au fonds de travaux passée en charge est expliquée, sans rien affirmer de trop."""
         self._passer("2030-12-31", "OD", ("671000", "105000", 1, 9000), ("105000", "671000", 0, -9000))
-        self.assertIn("cotisations au fonds de travaux : 90,00 € en 2030", self._lignes(4)[1])
+        note = self._lignes(4)[1]
+        self.assertIn("En 2030, la cotisation de 90,00 € au fonds de travaux", note)
+        self.assertNotIn("appels de fonds sur budget.", note)
+        self.assertNotIn("Depuis 2031", note)
+        # Appelée avec le budget cette année-là, puis directement au fonds l'année suivante.
+        self._passer("2030-01-01", "AP", ("451", "701001", 0, 29000), ("701001", "", 1, -29000))
+        self.db.execute("INSERT INTO exercice VALUES(2031,'2031-01-01','2031-12-31',NULL)")
+        self._passer("2031-01-01", "AP", ("451", "105000", 0, 9000), ("105000", "", 1, -9000))
+        note = annexes.annexe(self.db, 2, 2031)
+        for texte in ("et dans les appels de fonds sur budget.", "Depuis 2031,", "ni le solde des copropriétaires."):
+            self.assertIn(texte, note)
