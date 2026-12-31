@@ -390,7 +390,17 @@ def pre_etat(db, q):
     )
     corps += "<h2>2. Sommes que l'acquéreur pourrait devoir au syndicat</h2>" + table(
         ["Nature", "Montant"],
-        [["Avance de trésorerie à reconstituer", _montant(x)] for x in avance]
+        [
+            [
+                (
+                    "Avance de trésorerie à reconstituer"
+                    if q.get("avance") == "syndicat"
+                    else "Avance de trésorerie, à rembourser directement au vendeur"
+                ),
+                _montant(x),
+            ]
+            for x in avance
+        ]
         + [[f"{fr(x['date'])}, {x['libelle']}", euros(x["montant"])] for x in r["a_venir"]],
     )
     corps += "<p>Travaux votés et non encore appelés :</p>" + _texte(

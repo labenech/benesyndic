@@ -122,7 +122,11 @@ def _etat_fiches(db):
         lots=lignes(db, "SELECT * FROM lot ORDER BY numero"),
         tantiemes=lignes(db, "SELECT * FROM tantieme"),
         cles=m.cles(db),
-        ventes=lignes(db, "SELECT * FROM mutation ORDER BY date DESC"),
+        ventes=lignes(
+            db,
+            """SELECT v.*, (SELECT sum(e.debit)/2 FROM avance_vente a JOIN ecriture e ON e.id=a.ecriture
+            WHERE a.mutation=v.id) avance FROM mutation v ORDER BY date DESC""",
+        ),
         carnet=lignes(db, "SELECT * FROM carnet ORDER BY id"),
         comptes=lignes(db, "SELECT * FROM compte ORDER BY numero"),
         journaux=lignes(db, "SELECT * FROM journal"),

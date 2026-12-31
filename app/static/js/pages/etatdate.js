@@ -164,6 +164,10 @@ function aideQuiPaie() {
         Appel sur budget déjà exigible le jour de la vente : le vendeur, en entier. Un partage du trimestre ne concerne
         que le vendeur et l'acquéreur.
       </li>
+      <li>
+        Avance de trésorerie : l'acheteur la rembourse au vendeur, directement ou par le syndicat, selon votre choix
+        dans l'état daté.
+      </li>
       <li>Appel hors budget, comme des travaux votés : celui qui est copropriétaire à la date d'exigibilité.</li>
       <li>
         Différence de fin d'année entre charges et provisions : celui qui est copropriétaire le jour où l'assemblée
@@ -188,6 +192,14 @@ function blocDocuments() {
       ${zone("procedures", "Procédures en cours, leur objet et leur état", "", 3, LONG)}
       <label class="case"><input type="checkbox" name="sans_travaux" value="1" />Aucuns travaux votés à appeler</label
       ><label class="case"><input type="checkbox" name="sans_procedure" value="1" />Aucune procédure en cours</label>
+      ${choix(
+        "avance",
+        "Remboursement de l'avance de trésorerie",
+        options([
+          ["direct", "Entre acheteur et vendeur"],
+          ["syndicat", "Par le syndicat, qui la réclame à l'acheteur"],
+        ]),
+      )}
       <p class="sous plein" style="flex-basis: 100%">Pour l'état daté et le certificat (facultatif) :</p>
       ${zone("notaire", "Office notarial et référence du dossier", "", 3, LONG)}
       ${zone("assurance", "Assurance de l'immeuble (compagnie, n° de police)", "", 3, LONG)}

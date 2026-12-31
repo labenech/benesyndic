@@ -2,6 +2,7 @@
 
 import re
 
+import avances
 import base
 import courriel
 import creation
@@ -229,14 +230,20 @@ def _proprietaire(db, numero):
 
 def post_vente(db, d):
     m.vendre_lot(db, d["lot"], _proprietaire(db, d["acquereur"]), d["date"])
+    if d.get("avance") == "syndicat":
+        avances.rembourser(db, un(db, "SELECT max(id) FROM mutation"))
 
 
 def post_annuler_vente(db, d):
+    avances.annuler_remboursement(db, int(d["id"]))
     m.annuler_vente(db, int(d["id"]))
 
 
 def post_date_vente(db, d):
+    par_le_syndicat = avances.annuler_remboursement(db, int(d["id"]))
     m.corriger_date_vente(db, int(d["id"]), d["date"])
+    if par_le_syndicat:
+        avances.rembourser(db, int(d["id"]))
 
 
 def post_proposition(db, d):

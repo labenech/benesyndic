@@ -119,6 +119,7 @@ def etat(db, q):
     )
     avance = [x for x in r["parts"] if x["genre"] == "avance"][0]
     reserve = f"À compléter {POINTS}" if avance["probleme"] else avance["part"]
+    direct = q.get("avance") != "syndicat"  # l'acquéreur rembourse l'avance au vendeur, sans passer par le syndicat
     autres_avances, emprunt = suivi("1032", "1033"), suivi("16")
 
     corps = entete(p, "État daté", f"Situation au {fr(date)}, date envisagée pour la mutation")
@@ -176,7 +177,10 @@ def etat(db, q):
         ["Au titre", "Montant"],
         _corps(
             [
-                ["A1. Avance constituant la réserve (D. art. 5, 2° a, et 35, 1°)", reserve],
+                [
+                    "A1. Avance constituant la réserve (D. art. 5, 2° a, et 35, 1°)",
+                    "Entre les parties" if direct else reserve,
+                ],
                 ["A2. Autres avances et provisions (D. art. 35, 4° à 7°)", autres_avances],
                 ["A3. Avances représentant un emprunt (D. art. 45-1, al. 4)", emprunt],
                 [
@@ -184,12 +188,17 @@ def etat(db, q):
                     "Néant",
                 ],
                 ["C. Solde créditeur du compte du vendeur, non imputé", credit],
-                ("total", ["Total A + B + C", _somme([reserve, credit])]),
+                ("total", ["Total A + B + C", _somme([0 if direct else reserve, credit])]),
             ]
         ),
     )
-    deux += """<p>L'avance n'est à rembourser par le syndicat que si l'acquéreur ne la rembourse pas directement au vendeur.
-Le fonds de travaux est attaché aux lots : le syndicat ne le rembourse pas (loi, art. 14-2-1).</p>"""
+    montant = _texte(reserve) + (" €" if isinstance(reserve, int) else "")
+    regle = (
+        f"L'acquéreur rembourse directement au vendeur l'avance de trésorerie des lots, soit <b>{montant}</b>. Le syndicat ne la rembourse pas au vendeur et ne la réclame pas à l'acquéreur : elle reste attachée aux lots."
+        if direct
+        else f"Le syndicat rembourse au vendeur l'avance de trésorerie des lots, soit <b>{montant}</b>, et la réclame à l'acquéreur."
+    )
+    deux += f"""<p>{regle}</p><p>Le fonds de travaux est attaché aux lots : le syndicat ne le rembourse pas (loi, art. 14-2-1).</p>"""
 
     # Troisième partie
     trois = """<h2>Troisième partie : sommes incombant au nouveau copropriétaire</h2>
@@ -198,7 +207,7 @@ Le fonds de travaux est attaché aux lots : le syndicat ne le rembourse pas (loi
         ["1. Reconstitution des avances (D. art. 5, 3° a)", "Montant"],
         _corps(
             [
-                ["Avance constituant la réserve (D. art. 35, 1°)", reserve],
+                ["Avance constituant la réserve (D. art. 35, 1°)", "Entre les parties" if direct else reserve],
                 ["Autres avances et provisions (D. art. 35, 4° à 7°)", autres_avances],
                 ["Avances représentant un emprunt (D. art. 45-1, al. 4)", emprunt],
             ]

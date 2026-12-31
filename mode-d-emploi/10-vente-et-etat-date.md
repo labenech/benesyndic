@@ -26,7 +26,8 @@ Avant de commencer, validez les appels déjà échus et lisez le dernier relevé
 1. Dans **Situation au**, mettez la date prévue de la vente, puis cliquez sur **Calculer**.
 2. Cochez tous les lots vendus. Ils doivent appartenir au même copropriétaire.
 3. Complétez les textes sur les travaux votés et les procédures en cours, ou cochez qu'il n'y en a pas. Pour l'état daté, ajoutez l'office notarial et, s'il y en a, vos frais : ils sont plafonnés à 380 €.
-4. Cliquez sur **Pré-état daté**, sur **État daté** ou sur **Certificat de l'article 20**.
+4. Vérifiez **Remboursement de l'avance de trésorerie**. Par défaut, l'acheteur rembourse directement le vendeur. L'autre choix passe par le syndicat, qui rembourse le vendeur et réclame l'avance à l'acheteur.
+5. Cliquez sur **Pré-état daté**, sur **État daté** ou sur **Certificat de l'article 20**.
 
 L'état daté suit les rubriques du questionnaire des notaires. « Néant » signifie que la comptabilité ne contient rien de tel : vérifiez ces lignes si le syndicat a un emprunt. Le certificat dit si le vendeur est à jour. Il n'est valable qu'un mois : établissez-le juste avant la vente.
 
@@ -46,7 +47,7 @@ Attendez l'avis de mutation du notaire, puis :
 
 1. Faites une sauvegarde (**Paramètres**, **Sauvegardes**).
 2. Page **Copropriétaires**, créez la fiche de l'acheteur.
-3. Page **Lots et tantièmes**, dans **Enregistrer une vente**, choisissez le lot, l'acquéreur et la date de la vente. Cliquez sur **Enregistrer la vente**.
+3. Page **Lots et tantièmes**, dans **Enregistrer une vente**, choisissez le lot, l'acquéreur, la date de la vente et le même remboursement de l'avance que dans l'état daté. Cliquez sur **Enregistrer la vente**.
 4. Recommencez pour chaque lot vendu, cave et parking compris.
 
 Si c'est le syndicat des copropriétaires qui achète le lot, ne créez pas de fiche : choisissez **Le syndicat des copropriétaires lui-même** comme acquéreur. Ce lot n'est alors plus appelé et ne vote plus.

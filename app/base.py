@@ -7,7 +7,7 @@ import os
 import re
 import sqlite3
 
-VERSION = "2.2.7"  # affichée dans le menu ; à augmenter à chaque livraison
+VERSION = "2.2.8"  # affichée dans le menu ; à augmenter à chaque livraison
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DONNEES = os.environ.get("SYNDIC_DONNEES") or os.path.join(RACINE, "donnees")
 
@@ -340,6 +340,8 @@ INSERT OR REPLACE INTO parametre VALUES('courriers_depuis', strftime('%Y-%m-%d %
 ALTER TABLE approbation ADD COLUMN sans_transfert INTEGER NOT NULL DEFAULT 0;""",
     # Occupation des lots d'un copropriétaire, pour information.
     "ALTER TABLE coproprietaire ADD COLUMN occupation TEXT NOT NULL DEFAULT '';",
+    # Avance de trésorerie remboursée au vendeur par le syndicat, qui la réclame à l'acquéreur.
+    "CREATE TABLE avance_vente(ecriture INTEGER PRIMARY KEY REFERENCES ecriture(id) ON DELETE CASCADE, mutation INTEGER NOT NULL REFERENCES mutation(id));",
 ]
 
 

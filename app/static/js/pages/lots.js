@@ -4,7 +4,7 @@ import {champs, dire, page, sur} from "../outils/ecran.js";
 import {clesActives, nomCopro, oCopros, relireEtat, S} from "../outils/etat.js";
 import {enregistrer} from "../outils/navigation.js";
 import {envoyer} from "../outils/serveur.js";
-import {fr, h, html, nb, nombre} from "../outils/texte.js";
+import {eur, fr, h, html, nb, nombre} from "../outils/texte.js";
 
 // Le syndicat peut acquérir un lot : sa fiche se crée alors toute seule, si elle n'existe pas encore.
 const proprietaires = () =>
@@ -80,10 +80,20 @@ function blocVente() {
     <form id="ven">
       ${choix("lot", "Lot", options(S.lots.map(l => [l.numero, `Lot ${l.numero}, ${nomCopro(l.coproprietaire)}`])))}
       ${choix("acquereur", "Acquéreur", proprietaires(), "required")}
-      ${champ("date", "Date de la vente", S.aujourdhui, 'type="date" required', "court")}<button>
-        Enregistrer la vente
-      </button>
+      ${champ("date", "Date de la vente", S.aujourdhui, 'type="date" required', "court")}
+      ${choix(
+        "avance",
+        "Avance de trésorerie",
+        options([
+          ["direct", "Entre acheteur et vendeur"],
+          ["syndicat", "Par le syndicat"],
+        ]),
+      )}<button>Enregistrer la vente</button>
     </form>
+    <p class="sous suite">
+      Entre acheteur et vendeur, l'avance suit le lot sans aucune écriture. Par le syndicat, l'application la crédite au
+      vendeur et la débite à l'acquéreur. Faites le même choix que dans l'état daté.
+    </p>
   </div>`;
 }
 
@@ -97,7 +107,7 @@ function blocVentes() {
             une clôture ou une assemblée.
           </p>
           ${tableau(
-            ["Date", "Lot", "Vendeur", "Acquéreur", ""],
+            ["Date", "Lot", "Vendeur", "Acquéreur", "Avance", ""],
             S.ventes.map(
               x =>
                 html`<tr>
@@ -112,6 +122,7 @@ function blocVentes() {
                   <td>${x.lot}</td>
                   <td>${h(nomCopro(x.vendeur))}</td>
                   <td>${h(nomCopro(x.acquereur))}</td>
+                  <td>${x.avance ? `par le syndicat, ${eur(x.avance)} €` : "entre les parties"}</td>
                   <td class="n"><button class="danger petit" data-ann-v="${x.id}">Annuler la vente</button></td>
                 </tr>`,
             ),

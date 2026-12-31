@@ -141,6 +141,33 @@ class TestVentes(Copropriete):
         self.assertEqual(db.execute("SELECT occupation FROM coproprietaire WHERE numero='1'").fetchone()[0], "loue")
         self.assertRaises(m.Erreur, modifier, "1", occupation="autre")
 
+    def test_avance_a_la_vente(self):
+        """Par défaut, aucune écriture. Par le syndicat : le vendeur est crédité, l'acquéreur débité, et tout s'annule."""
+        from web import fiches
+
+        db = self.db
+        db.execute("INSERT INTO compte(numero,libelle) VALUES('103100','Avances')")
+        m.virement(db, "2030-01-01", "OD", "Avance", "512100", "103100", 6000)
+        avances.enregistrer(db, "2030-01-01", {1: 1000, 2: 2000, 3: 3000})
+        soldes = lambda: tuple(m.solde(db, c) for c in ("453", "452", "103100"))
+        vendre = lambda **v: fiches.post_vente(db, dict(lot=3, acquereur="2", date="2030-06-10") | v)
+        vente = lambda: lectures.lignes(db, "SELECT max(id) id FROM mutation")[0]["id"]
+        vendre()
+        self.assertEqual(soldes(), (0, 0, -6000))
+        fiches.post_annuler_vente(db, dict(id=vente()))
+        vendre(avance="syndicat")
+        self.assertEqual(soldes(), (-3000, 3000, -6000))
+        self.assertEqual(avances.etat(db, "2030-06-15")["ecart"], 0)
+        fiches.post_date_vente(db, dict(id=vente(), date="2030-06-12"))
+        self.assertEqual((soldes(), m.solde(db, "452", "2030-06-11")), ((-3000, 3000, -6000), 0))
+        fiches.post_annuler_vente(db, dict(id=vente()))
+        self.assertEqual((soldes(), m.proprietaires(db, "2030-06-15")[3]), ((0, 0, -6000), "3"))
+        self.assertRaises(m.Erreur, vendre, avance="syndicat", acquereur="syndicat")
+        etat = lambda **q: catalogue.document(db, "etat-date", dict(lots="2", date="2030-06-15", nature="etat") | q)
+        self.assertRegex(etat(), 'réserve \\(D. art. 5, 2° a, et 35, 1°\\)</td><td class="n">Entre les parties')
+        self.assertIn('Total A + B + C</td><td class="n">0,00', etat())
+        self.assertIn('Total A + B + C</td><td class="n">20,00', etat(avance="syndicat"))
+
     def test_vente_avant_l_assemblee(self):
         """La différence de charges va à celui qui est copropriétaire le jour de l'assemblée, jamais les impayés du vendeur."""
 

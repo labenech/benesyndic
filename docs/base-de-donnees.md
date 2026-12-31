@@ -146,6 +146,16 @@ Ventes de lots. Elles permettent de retrouver le propriétaire à une date pass�
 | `lot` | → `lot` |
 | `vendeur`, `acquereur` | numéros de copropriétaires |
 
+### `avance_vente`
+
+Écritures d'une vente quand le syndicat rembourse l'avance de trésorerie au vendeur et la réclame à l'acquéreur. Sans
+ligne ici, elle se règle entre eux.
+
+| Colonne | Contenu |
+| --- | --- |
+| `ecriture` | clé, → `ecriture` |
+| `mutation` | → `mutation`, la vente |
+
 ### `fournisseur`
 
 Fiches des fournisseurs.
