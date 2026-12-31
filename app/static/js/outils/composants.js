@@ -17,6 +17,9 @@ export const options = (liste, choisi, premier) =>
 export const champ = (nom, lib, v = "", x = "", c = "") =>
   html`<label class="${c}">${h(lib)}<input name="${nom}" value="${h(v)}" ${x} /></label>`;
 
+export const zone = (nom, lib, v = "", lignes = 3, x = "") =>
+  html`<label class="plein">${h(lib)}<textarea name="${nom}" rows="${lignes}" ${x}>${h(v)}</textarea></label>`;
+
 export const choix = (nom, lib, opts, x = "", c = "") =>
   html`<label class="${c}"
     >${h(lib)}<select name="${nom}" ${x}>

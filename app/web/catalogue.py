@@ -9,7 +9,7 @@ import courriel
 import courriers
 import documents
 import documents_ag
-import etat_date
+import etat_notaire
 import metier as m
 import passation
 import secours
@@ -53,7 +53,7 @@ DOCUMENTS = {
     "notification": lambda db, q: documents_ag.notification(db, int(q["id"]), q.get("copro")),
     "presence": lambda db, q: documents_ag.presence(db, int(q["id"])),
     "pv": lambda db, q: documents_ag.pv(db, int(q["id"])),
-    "etat-date": etat_date.document,
+    "etat-date": etat_notaire.document,
     "secours": lambda db, q: secours.guide(db),
     **passation.DOCUMENTS,
 }

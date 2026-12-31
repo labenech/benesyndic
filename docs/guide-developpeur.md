@@ -35,7 +35,7 @@ adresse que la démo ne sait pas suivre.
 | `app/comptabilite/` | règles comptables, un fichier par sujet : écritures, appels, eau, répartition, contrôle… |
 | `app/metier.py` | réunit ces règles sous un seul nom : `import metier as m` |
 | `app/releves.py`, `app/factures.py` | lecture des relevés de banque et des factures, rapprochement |
-| `app/documents.py`, `app/annexes.py` (annexes comptables), `app/documents_ag.py`, `app/etat_date.py` | documents à imprimer |
+| `app/documents.py`, `app/annexes.py` (annexes comptables), `app/documents_ag.py`, `app/etat_date.py` (calculs et pré-état daté), `app/etat_notaire.py` (état daté, certificat) | documents à imprimer |
 | `app/courriers.py`, `app/courriel.py` | dossiers des PDF, envoi des mails |
 | `app/assemblee.py`, `app/avances.py` | assemblées générales, avances par lot |
 | `app/modifications.py`, `app/utilitaires.py` | corrections, historique, page « Utilitaires » |

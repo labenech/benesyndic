@@ -2,7 +2,7 @@
 import {$, champs, page, sur} from "../outils/ecran.js";
 import {afficher, enQuittant, enregistrer} from "../outils/navigation.js";
 import {brut, centimes, eur, fr, h, html, vide} from "../outils/texte.js";
-import {champ, choix, message, options, tableau, tdMontant, titre} from "../outils/composants.js";
+import {champ, choix, message, options, tableau, tdMontant, titre, zone} from "../outils/composants.js";
 import {clesActives, nomCompte, nomCopro, S, vraiesCles} from "../outils/etat.js";
 import {doc, lire} from "../outils/serveur.js";
 
@@ -174,28 +174,46 @@ function aideQuiPaie() {
   </div>`;
 }
 
+const LONG = 'maxlength="1000"',
+  OUI_NON = [
+    ["oui", "Oui"],
+    ["non", "Non"],
+  ];
+
 function blocDocuments() {
   return html`<div class="bloc">
     <h2>Documents pour la vente</h2>
     <form id="doc">
-      <label class="plein"
-        >Travaux votés et non encore appelés (facultatif)<textarea
-          name="travaux"
-          rows="3"
-          maxlength="1000"
-        ></textarea></label
-      ><label class="plein"
-        >Procédures en cours, pour l'état daté (facultatif)<textarea
-          name="procedures"
-          rows="3"
-          maxlength="1000"
-        ></textarea></label
-      ><button value="pre">Pré-état daté</button><button value="etat">État daté</button>
+      ${zone("travaux", "Travaux votés et non encore appelés", "", 3, LONG)}
+      ${zone("procedures", "Procédures en cours, leur objet et leur état", "", 3, LONG)}
+      <label class="case"><input type="checkbox" name="sans_travaux" value="1" />Aucuns travaux votés à appeler</label
+      ><label class="case"><input type="checkbox" name="sans_procedure" value="1" />Aucune procédure en cours</label>
+      <p class="sous plein" style="flex-basis: 100%">Pour l'état daté et le certificat (facultatif) :</p>
+      ${zone("notaire", "Office notarial et référence du dossier", "", 3, LONG)}
+      ${zone("assurance", "Assurance de l'immeuble (compagnie, n° de police)", "", 3, LONG)}
+      ${choix(
+        "mutation",
+        "Nature de la vente",
+        options([
+          ["onereux", "À titre onéreux"],
+          ["gratuit", "À titre gratuit"],
+        ]),
+        "",
+        "court",
+      )}
+      ${champ("frais", "Frais de l'état daté (€)", "", 'inputmode="decimal"', "court")}
+      ${choix("assemblee", "Assemblée depuis le compromis", options(OUI_NON, "", "À compléter"), "", "court")}
+      ${choix("fibre", "Fibre optique dans l'immeuble", options(OUI_NON, "", "À compléter"), "", "court")}
+      <div class="actions plein">
+        <button value="pre">Pré-état daté</button><button value="etat">État daté</button
+        ><button value="certificat">Certificat de l'article 20</button>
+      </div>
     </form>
     <p class="sous">
       Le pré-état daté sert avant la promesse de vente et peut être établi par le vendeur. L'état daté est demandé par
-      le notaire avant l'acte. Relisez-les : les travaux votés, les procédures et les lignes « À compléter » ne viennent
-      pas de la comptabilité.
+      le notaire avant l'acte. Le certificat dit si le vendeur est à jour : il n'est valable qu'un mois. Relisez-les :
+      ces textes et les lignes « À compléter » ne viennent pas de la comptabilité, et rien de ce que vous écrivez ici
+      n'est enregistré.
     </p>
     <details>
       <summary>Pièces à joindre à une promesse de vente</summary>

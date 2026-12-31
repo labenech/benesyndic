@@ -1,7 +1,7 @@
 /* Page « Assemblées générales » : une vue par étape, de l'ordre du jour au procès-verbal. */
 import {$, $$, champs, dire, page, sur} from "../outils/ecran.js";
 import {afficher, enQuittant, enregistrer} from "../outils/navigation.js";
-import {champ, choix, lien, message, options, tableau, titre} from "../outils/composants.js";
+import {champ, choix, lien, message, options, tableau, titre, zone} from "../outils/composants.js";
 import {cleCourante, nomCle, oAnnees, oCles, S} from "../outils/etat.js";
 import {envoyer, lire} from "../outils/serveur.js";
 import {fr, h, html, nb} from "../outils/texte.js";
@@ -28,9 +28,6 @@ const NATURES_AG = [
 ];
 
 const texteHtml = t => h(t).replace(/\n/g, "<br>");
-
-const zone = (nom, lib, v = "", lignes = 3, x = "") =>
-  html`<label class="plein">${h(lib)}<textarea name="${nom}" rows="${lignes}" ${x}>${h(v)}</textarea></label>`;
 
 export function pageAssemblees(arg) {
   return arg ? pageAssemblee(Number(arg)) : pageListeAg();

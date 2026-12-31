@@ -108,11 +108,18 @@ def charges(db, annee, lots):
         """SELECT max(annee) FROM exercice WHERE cloture_le IS NOT NULL
         AND annee NOT IN (SELECT annee FROM cloture_solde)""",
     )
-    montants, res, notes = collections.defaultdict(int), dict(courantes=0, travaux=0, sans_eau=False), []
+    montants, res, notes = (
+        collections.defaultdict(int),
+        dict(courantes=0, travaux=0, cotisation=0, hors_budget=0, sans_eau=False),
+        [],
+    )
     for e in m.mouvements_exercice(db, ex, "6") + [
         p for p in m.mouvements_exercice(db, ex, "7") if p["compte"][:2] != "70"
     ]:
-        montants["travaux" if annexes.est_travaux(e["compte"]) else "courantes", e["cle"]] += e["debit"] - e["credit"]
+        travaux = annexes.est_travaux(e["compte"])
+        montants["travaux" if travaux else "courantes", e["cle"]] += e["debit"] - e["credit"]
+        if travaux and e["contrepartie"].startswith("105"):  # cotisation au fonds de travaux passée en charge
+            montants["cotisation", e["cle"]] += e["debit"] - e["credit"]
     for (genre, cle), montant in montants.items():
         if not montant:
             continue
@@ -129,6 +136,18 @@ def charges(db, annee, lots):
             notes.append(f"{annee} : {euros(montant)} € de charges non réparties ({e}).")
             continue
         res[genre] += sum(p.get(l, 0) for l in lots)
+    for r in lignes(
+        db,
+        """SELECT cle, sum(credit-debit) v FROM ecriture WHERE journal='AP' AND (compte LIKE '702%' OR compte LIKE '102%')
+        AND date BETWEEN ? AND ? GROUP BY cle""",
+        ex["debut"],
+        ex["fin"],
+    ):
+        try:
+            p = m.repartir(r["v"], {k: v for k, v in m.poids_lots(db, r["cle"], annee).items() if v}) if r["v"] else {}
+            res["hors_budget"] += sum(p.get(l, 0) for l in lots)
+        except Erreur as e:
+            notes.append(f"{annee} : {euros(r['v'])} € d'appels hors budget non répartis ({e}).")
     if not ex["cloture_le"]:
         notes.append(f"{annee} : montants provisoires, l'exercice n'est pas clôturé.")
     budget = 0
@@ -145,26 +164,34 @@ def charges(db, annee, lots):
     return res | dict(annee=annee, budget=budget, notes=list(dict.fromkeys(notes)))
 
 
-GENRES = (
-    "provisions exigibles du budget prévisionnel",
-    "provisions exigibles hors budget prévisionnel",
-    "avances et fonds de travaux exigibles",
-    "charges impayées des exercices antérieurs",
-    "autres sommes",
+# Nature des sommes : code, puis libellé du pré-état daté.
+GENRES = dict(
+    budget="provisions exigibles du budget prévisionnel",
+    hors_budget="provisions exigibles hors budget prévisionnel",
+    reserve="avance de trésorerie exigible",
+    avances="autres avances exigibles",
+    fonds="cotisations au fonds de travaux exigibles",
+    anterieurs="charges impayées des exercices antérieurs",
+    autres="autres sommes",
 )
+
+
+def _nature_appel(db, compte):
+    """Nature d'une somme appelée, d'après le compte crédité."""
+    if compte.startswith("701"):
+        return "budget"
+    if compte.startswith("105"):
+        return "fonds"
+    if compte.startswith(("70", "102")):  # 102 : provisions pour travaux décidés
+        return "hors_budget"
+    return "reserve" if compte == m.reglage(db, "compte_avances") else "avances"
 
 
 def _genre(db, dette, debut):
     e = db.execute("SELECT * FROM ecriture WHERE id=?", (dette["ecriture"],)).fetchone()
     if e["date"] < debut or e["journal"] in ("RP", "AN"):
-        return GENRES[3]
-    if e["journal"] == "AP":
-        return (
-            GENRES[0]
-            if e["contrepartie"].startswith("701")
-            else GENRES[1] if e["contrepartie"].startswith("70") else GENRES[2]
-        )
-    return GENRES[4]
+        return "anterieurs"
+    return _nature_appel(db, e["contrepartie"]) if e["journal"] == "AP" else "autres"
 
 
 def provisions_a_venir(db, date, lots):
@@ -185,6 +212,7 @@ def provisions_a_venir(db, date, lots):
                 date=a["date"],
                 libelle=a["libelle"] if a["compte"] == a["principal"] else m.titre_fonds(a["libelle"]),
                 montant=a["m"],
+                genre=_nature_appel(db, a["compte"]),
             )
         )
     plan = m.plan_appels(db, ex["annee"])
@@ -209,7 +237,7 @@ def provisions_a_venir(db, date, lots):
                 for x in lots
             )
             if montant:
-                res.append(dict(date=jour, libelle=f"Appel prévu, {nom}", montant=montant))
+                res.append(dict(date=jour, libelle=f"Appel prévu, {nom}", montant=montant, genre=type_))
     return sorted(res, key=lambda x: x["date"]), notes
 
 
@@ -298,20 +326,20 @@ def _texte(v):
     return f"<p>{h(v)}</p>".replace("\n", "<br>") if v else f"<p>{A_COMPLETER}</p>"
 
 
-def document(db, q):
-    """Pré-état daté (informations avant la promesse) ou état daté (avant l'acte), à relire et à compléter par le
-    syndic.
-    """
-    pre = q.get("nature") != "etat"
+def lire_lots(q):
     try:
-        lots = sorted({int(x) for x in q.get("lots", "").split(",") if x})
+        return sorted({int(x) for x in q.get("lots", "").split(",") if x})
     except ValueError:
         raise Erreur("Lot inconnu.")
-    r, p = calculer(db, lots, q["date"]), params(db)
+
+
+def pre_etat(db, q):
+    """Pré-état daté : informations avant la promesse de vente, à relire et à compléter par le syndic."""
+    r, p = calculer(db, lire_lots(q), q["date"]), params(db)
     avance, fonds = [x for x in r["parts"] if x["genre"] == "avance"], [
         x for x in r["parts"] if x["genre"] == "fonds" and (x["solde"] or x["part"])
     ]
-    titre = "Pré-état daté : informations financières" if pre else "État daté"
+    titre = "Pré-état daté : informations financières"
     corps = entete(p, titre, f"Situation au {fr(r['date'])}")
     corps += table(
         ["Vendeur", r["vendeur"]["nom_complet"]],
@@ -332,8 +360,8 @@ def document(db, q):
             + "".join(f"<li>{h(n)}</li>" for n in r["notes"])
             + "</ul></div>"
         )
-    lignes_du = [[g.capitalize(), euros(v)] for g, v in r["du"].items() if v]
-    total_du, t_avance = sum(r["du"].values()), sum(x["part"] for x in avance)
+    lignes_du = [[GENRES[g].capitalize(), euros(v)] for g, v in r["du"].items() if v]
+    total_du = sum(r["du"].values())
     charges_ = lambda: (
         table(
             ["Exercice", "Budget prévisionnel", "Charges courantes réelles", "Travaux et hors budget, réels"],
@@ -356,65 +384,34 @@ def document(db, q):
         else _texte("")
     )
     ligne_fonds = [[f"{x['libelle']} (solde total : {euros(x['solde'])} €)", _montant(x)] for x in fonds]
-    if pre:
-        corps += (
-            "<h2>1. Charges du lot pour les deux exercices précédant la vente</h2><p>Quote-part des lots vendus.</p>"
-            + charges_()
-        )
-        corps += "<h2>2. Sommes que l'acquéreur pourrait devoir au syndicat</h2>" + table(
-            ["Nature", "Montant"],
-            [["Avance de trésorerie à reconstituer", _montant(x)] for x in avance]
-            + [[f"{fr(x['date'])}, {x['libelle']}", euros(x["montant"])] for x in r["a_venir"]],
-        )
-        corps += "<p>Travaux votés et non encore appelés :</p>" + _texte(q.get("travaux"))
-        corps += "<h2>3. Impayés et dettes de la copropriété</h2>" + table(
-            ["Nature", "Montant"],
-            [
-                ["Total des impayés de charges au sein du syndicat", euros(r["impayes"])],
-                ["Dette envers les fournisseurs", euros(r["fournisseurs"])],
-            ],
-        )
-        c = r["cotisation"]
-        corps += "<h2>4. Fonds de travaux</h2>" + table(
-            ["Nature", "Montant"],
-            [["Part rattachée aux lots, " + l[0], l[1]] for l in ligne_fonds]
-            + ([[f"Dernière cotisation des lots, appelée le {fr(c['date'])}", euros(c["montant"])]] if c else []),
-        )
-        corps += "<h2>5. Sommes dues par le vendeur à ce jour</h2>" + table(
-            ["Nature", "Montant"], [*lignes_du, ("total", ["Total", euros(total_du)])]
-        )
-    else:
-        corps += "<h2>Première partie : sommes dues au syndicat par le vendeur</h2>" + table(
-            ["Nature", "Montant"],
-            [*([g.capitalize(), euros(v)] for g, v in r["du"].items()), ("total", ["Total", euros(total_du)])],
-        )
-        if r["dettes"]:
-            corps += table(
-                ["Date", "Détail", "Reste dû"],
-                [[fr(x["date"]), x["libelle"], euros(x["reste"])] for x in r["dettes"]],
-                2,
-            )
-        corps += "<h2>Deuxième partie : sommes dont le syndicat pourrait être débiteur envers le vendeur</h2>" + table(
-            ["Nature", "Montant"],
-            [["Avance de trésorerie", _montant(x)] for x in avance]
-            + [["Trop perçu sur le compte du vendeur", euros(max(-r["solde"], 0))]],
-        )
-        corps += "<p>L'avance n'est à rembourser par le syndicat que si l'acquéreur ne la rembourse pas directement au vendeur.</p>"
-        corps += "<h2>Troisième partie : sommes à la charge de l'acquéreur</h2>" + table(
-            ["Date", "Nature", "Montant"],
-            [["", "Reconstitution de l'avance de trésorerie", _montant(x)] for x in avance]
-            + [[fr(x["date"]), x["libelle"], euros(x["montant"])] for x in r["a_venir"]]
-            + [("total", ["", "Total", euros(t_avance + sum(x["montant"] for x in r["a_venir"]))])],
-            2,
-        )
-        corps += "<p>Travaux votés et non encore appelés :</p>" + _texte(q.get("travaux"))
-        corps += "<h2>Annexe : charges des deux exercices précédents</h2>" + charges_()
-        corps += (
-            "<h2>Fonds de travaux</h2>"
-            + (table(["Nature", "Montant"], ligne_fonds) if ligne_fonds else "")
-            + "<p>Le fonds de travaux est attaché aux lots : le syndicat ne le rembourse pas au vendeur.</p>"
-        )
-        corps += "<h2>Procédures en cours</h2>" + _texte(q.get("procedures"))
+    corps += (
+        "<h2>1. Charges du lot pour les deux exercices précédant la vente</h2><p>Quote-part des lots vendus.</p>"
+        + charges_()
+    )
+    corps += "<h2>2. Sommes que l'acquéreur pourrait devoir au syndicat</h2>" + table(
+        ["Nature", "Montant"],
+        [["Avance de trésorerie à reconstituer", _montant(x)] for x in avance]
+        + [[f"{fr(x['date'])}, {x['libelle']}", euros(x["montant"])] for x in r["a_venir"]],
+    )
+    corps += "<p>Travaux votés et non encore appelés :</p>" + _texte(
+        q.get("travaux") or ("Aucuns." if q.get("sans_travaux") else "")
+    )
+    corps += "<h2>3. Impayés et dettes de la copropriété</h2>" + table(
+        ["Nature", "Montant"],
+        [
+            ["Total des impayés de charges au sein du syndicat", euros(r["impayes"])],
+            ["Dette envers les fournisseurs", euros(r["fournisseurs"])],
+        ],
+    )
+    c = r["cotisation"]
+    corps += "<h2>4. Fonds de travaux</h2>" + table(
+        ["Nature", "Montant"],
+        [["Part rattachée aux lots, " + l[0], l[1]] for l in ligne_fonds]
+        + ([[f"Dernière cotisation des lots, appelée le {fr(c['date'])}", euros(c["montant"])]] if c else []),
+    )
+    corps += "<h2>5. Sommes dues par le vendeur à ce jour</h2>" + table(
+        ["Nature", "Montant"], [*lignes_du, ("total", ["Total", euros(total_du)])]
+    )
     corps += f'<p class="signature">Fait à {h(p.get("ville", ""))}, le {fr(m.aujourdhui())}<br>Le syndic</p>'
     return page(
         titre,
