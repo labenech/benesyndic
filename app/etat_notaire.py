@@ -6,7 +6,7 @@ ajouté à l'état daté les sommes d'un emprunt du syndicat : elles sont ici au
 
 import etat_date
 import metier as m
-from documents import entete, euros, feuille, fr, h, page, params, table
+from documents import entete, euros, extrait_carnet, feuille, fr, h, page, params, table
 from metier import Erreur, un
 from releves import en_centimes
 
@@ -332,7 +332,8 @@ Les conventions des parties dans l'acte de vente n'ont d'effet qu'entre elles et
 <p>Assurance de l'immeuble (compagnie, numéro de police, garanties) :<br>{assurance or POINTS * 4}</p>
 <p>Fibre optique dans les parties communes : {_cases(q.get('fibre'))}</p>
 <p class="signature">Fait à {h(p.get('ville', ''))}, le {fr(m.aujourdhui())}<br>Le syndic</p>"""
-    return page("État daté", "".join(map(feuille, (corps, un_, deux + trois, annexe, suite))), style=STYLE)
+    feuilles = "".join(map(feuille, (corps, un_, deux + trois, annexe, suite)))
+    return page("État daté", feuilles + (extrait_carnet(db) if q.get("carnet") else ""), style=STYLE)
 
 
 def total_du(r):

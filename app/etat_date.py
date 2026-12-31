@@ -5,11 +5,12 @@ n° 67-223 du 17 mars 1967 (état daté, avant l'acte). Ce que la comptabilité 
 """
 
 import collections
+import re
 
 import annexes
 import avances
 import metier as m
-from documents import entete, euros, feuille, fr, h, page, params, table
+from documents import entete, euros, extrait_carnet, feuille, fr, h, page, params, table
 from metier import Erreur, lignes, un
 
 A_COMPLETER = (
@@ -425,8 +426,44 @@ def pre_etat(db, q):
     corps += f'<p class="signature">Fait à {h(p.get("ville", ""))}, le {fr(m.aujourdhui())}<br>Le syndic</p>'
     return page(
         titre,
-        feuille(corps),
+        feuille(corps) + (extrait_carnet(db) if q.get("carnet") else ""),
         style="td{padding-top:.8mm;padding-bottom:.8mm}h2{break-after:avoid;margin:4.5mm 0 1.5mm}p{margin:1.8mm 0}.signature{margin:5mm 0 0 104mm;min-height:0;padding:0;break-before:avoid}.ecran{border:1px solid #b98a00;padding:3mm;margin:4mm 0}@media print{.ecran{display:none}}",
+    )
+
+
+def depuis_carnet(db):
+    """Réponses que le carnet d'entretien donne déjà : assurances, travaux votés et fibre optique. Elles restent à relire."""
+    fiches, jour = lignes(db, "SELECT * FROM carnet ORDER BY id"), m.aujourdhui()
+    plat = lambda t: ", ".join(x.strip() for x in (t or "").splitlines() if x.strip())
+    joindre = lambda *l: ", ".join(x for x in l if x)
+    assurances, travaux, fibre, depassees = [], [], "", []
+    for f in fiches:
+        objet, notes = plat(f["objet"]), plat(f["notes"])
+        if f["rubrique"] == "Contrat" and f["fin"] and f["fin"] < jour:
+            depassees.append(f"{objet} ({fr(f['fin'])})")
+        if f["rubrique"] == "Contrat" and re.search(r"assur|multirisque|dommages?.ouvrage|juridique", objet, re.I):
+            numero = f"n° {notes}" if re.fullmatch(r"[\w./-]*\d[\w./-]*", notes) else notes
+            fin = f"échéance {fr(f['fin'])}" if f["fin"] >= jour else ""
+            assurances.append(joindre(f"{objet} : {plat(f['prestataire'])}".rstrip(" :"), numero, fin))
+        elif f["rubrique"] == "Travaux prévus" and f["decision"]:  # sans date de décision, ils ne sont pas votés
+            travaux.append(
+                joindre(
+                    objet,
+                    f"vote du {fr(f['decision'])}",
+                    f["debut"] and f"année prévue : {f['debut']}",
+                    plat(f["prestataire"]),
+                    f["montant"] and f"coût estimé {euros(f['montant'])} €",
+                    notes,
+                )
+            )
+        elif f["rubrique"] == "Équipement" and re.search(r"\bfibre", objet, re.I):
+            fibre = "non" if re.match(r"non\b", notes, re.I) else "oui" if re.match(r"oui\b", notes, re.I) else ""
+    return dict(
+        assurance="\n".join(assurances),
+        travaux="\n".join(travaux),
+        fibre=fibre,
+        depassees=depassees,
+        lignes=len(fiches),
     )
 
 
@@ -438,6 +475,7 @@ def etat(db, date):
         avance=avances.etat(db, date),
         proprietaires=m.proprietaires(db, date),
         fonds=comptes_fonds(db),
+        carnet=depuis_carnet(db),
         suggestions={
             r["compte"]: r["cle"]
             for r in lignes(db, "SELECT compte, cle, max(annee) FROM budget WHERE compte LIKE '105%' GROUP BY compte")

@@ -340,6 +340,25 @@ address {
 }
 /* --- Carnet d'entretien --- */
 
+/* Page jointe aux états datés : sobre comme eux. */
+.extrait .fiche th {
+  width: 45mm;
+  text-transform: none;
+}
+.extrait .fiche :is(th, td) {
+  padding: 0.6mm 1.5mm;
+}
+.extrait .grille :is(th, td) {
+  border-width: 0 0 1px;
+  border-color: #cfd6da;
+}
+.extrait h2 {
+  break-after: avoid;
+}
+.extrait tr {
+  break-inside: avoid;
+}
+
 .carnet {
   font:
     italic 10.5pt/1.4 Cambria,

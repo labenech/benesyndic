@@ -168,6 +168,35 @@ class TestVentes(Copropriete):
         self.assertIn('Total A + B + C</td><td class="n">0,00', etat())
         self.assertIn('Total A + B + C</td><td class="n">20,00', etat(avance="syndicat"))
 
+    def test_etat_date_repris_du_carnet(self):
+        """Assurances, travaux votés et fibre viennent du carnet. Le nom du syndic et le conseil n'en sortent pas."""
+        db = self.db
+        db.executemany(
+            "INSERT INTO carnet(rubrique,objet,prestataire,debut,fin,notes,decision,montant) VALUES(?,?,?,?,?,?,?,?)",
+            [
+                ("Contrat", "Multirisque", "Compagnie Exemple\n1 rue Haute", "", "2020-01-01", "ABC123", "", 0),
+                ("Contrat", "Ménage", "Balai Exemple", "", "", "", "", 0),
+                ("Équipement", "Fibre optique", "", "", "", "Oui, en 2019", "", 0),
+                ("Travaux prévus", "Toiture", "", "2031", "", "", "2030-03-01", 100000),
+                ("Travaux prévus", "Façade", "", "2035", "", "", "", 0),
+                ("Diagnostic", "Amiante <x>", "", "2003-01-01", "", "Rien", "", 0),
+                ("Conseil syndical", "NOMDUCONSEIL", "", "", "", "", "", 0),
+                ("Information", "NOTELIBRE", "", "", "", "", "", 0),
+            ],
+        )
+        db.execute("INSERT INTO parametre VALUES('carnet_syndic_nom','NOMDUSYNDIC')")
+        repris = etat_date.depuis_carnet(db)
+        self.assertEqual(repris["assurance"], "Multirisque : Compagnie Exemple, 1 rue Haute, n° ABC123")
+        self.assertEqual(repris["travaux"], "Toiture, vote du 01/03/2030, année prévue : 2031, coût estimé 1 000,00 €")
+        self.assertEqual((repris["fibre"], repris["depassees"]), ("oui", ["Multirisque (01/01/2020)"]))
+        for nature in ("pre", "etat"):
+            q = dict(lots="2", date="2030-06-15", nature=nature)
+            html = catalogue.document(db, "etat-date", q | dict(carnet="1"))
+            for texte in ("Balai Exemple", "Amiante &lt;x&gt;", "Toiture"):
+                self.assertIn(texte, html)
+            self.assertNotRegex(html, "NOMDU|NOTELIBRE")
+            self.assertNotIn("Balai Exemple", catalogue.document(db, "etat-date", q))
+
     def test_vente_avant_l_assemblee(self):
         """La différence de charges va à celui qui est copropriétaire le jour de l'assemblée, jamais les impayés du vendeur."""
 

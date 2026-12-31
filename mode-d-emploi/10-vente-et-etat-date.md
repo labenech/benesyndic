@@ -27,7 +27,10 @@ Avant de commencer, validez les appels déjà échus et lisez le dernier relevé
 2. Cochez tous les lots vendus. Ils doivent appartenir au même copropriétaire.
 3. Complétez les textes sur les travaux votés et les procédures en cours, ou cochez qu'il n'y en a pas. Pour l'état daté, ajoutez l'office notarial et, s'il y en a, vos frais : ils sont plafonnés à 380 €.
 4. Vérifiez **Remboursement de l'avance de trésorerie**. Par défaut, l'acheteur rembourse directement le vendeur. L'autre choix passe par le syndicat, qui rembourse le vendeur et réclame l'avance à l'acheteur.
-5. Cliquez sur **Pré-état daté**, sur **État daté** ou sur **Certificat de l'article 20**.
+5. Relisez ce qui vient du carnet d'entretien : les assurances, les travaux votés et la fibre optique. La case **Joindre les renseignements du carnet d'entretien** ajoute une page avec les équipements, les contrats, les diagnostics et les travaux.
+6. Cliquez sur **Pré-état daté**, sur **État daté** ou sur **Certificat de l'article 20**.
+
+> **Conseil.** Tenez le carnet d'entretien à jour : c'est lui qui remplit ces réponses à chaque vente. Seuls les **Travaux prévus** qui ont une date de décision sont repris comme travaux votés. Retirez ceux qui sont déjà appelés.
 
 L'état daté suit les rubriques du questionnaire des notaires. « Néant » signifie que la comptabilité ne contient rien de tel : vérifiez ces lignes si le syndicat a un emprunt. Le certificat dit si le vendeur est à jour. Il n'est valable qu'un mois : établissez-le juste avant la vente.
 

@@ -184,11 +184,16 @@ const LONG = 'maxlength="1000"',
     ["non", "Non"],
   ];
 
-function blocDocuments() {
+function blocDocuments({carnet: C}) {
   return html`<div class="bloc">
     <h2>Documents pour la vente</h2>
+    <p class="sous">
+      Les assurances, les travaux votés et la fibre optique sont repris du
+      <a href="#carnet">carnet d'entretien</a> : corrigez-les là-bas pour les ventes suivantes.
+    </p>
+    ${C.depassees.length ? message(`Échéance dépassée dans le carnet d'entretien : ${h(C.depassees.join(", "))}. Elle n'est pas écrite dans l'état daté. Mettez-la à jour si le contrat a été renouvelé.`) : ""}
     <form id="doc">
-      ${zone("travaux", "Travaux votés et non encore appelés", "", 3, LONG)}
+      ${zone("travaux", "Travaux votés et non encore appelés", C.travaux, 3, LONG)}
       ${zone("procedures", "Procédures en cours, leur objet et leur état", "", 3, LONG)}
       <label class="case"><input type="checkbox" name="sans_travaux" value="1" />Aucuns travaux votés à appeler</label
       ><label class="case"><input type="checkbox" name="sans_procedure" value="1" />Aucune procédure en cours</label>
@@ -202,7 +207,7 @@ function blocDocuments() {
       )}
       <p class="sous plein" style="flex-basis: 100%">Pour l'état daté et le certificat (facultatif) :</p>
       ${zone("notaire", "Office notarial et référence du dossier", "", 3, LONG)}
-      ${zone("assurance", "Assurance de l'immeuble (compagnie, n° de police)", "", 3, LONG)}
+      ${zone("assurance", "Assurance de l'immeuble (compagnie, n° de police)", C.assurance, 3, LONG)}
       ${choix(
         "mutation",
         "Nature de la vente",
@@ -215,7 +220,11 @@ function blocDocuments() {
       )}
       ${champ("frais", "Frais de l'état daté (€)", "", 'inputmode="decimal"', "court")}
       ${choix("assemblee", "Assemblée depuis le compromis", options(OUI_NON, "", "À compléter"), "", "court")}
-      ${choix("fibre", "Fibre optique dans l'immeuble", options(OUI_NON, "", "À compléter"), "", "court")}
+      ${choix("fibre", "Fibre optique dans l'immeuble", options(OUI_NON, C.fibre, "À compléter"), "", "court")}
+      <label class="case plein"
+        ><input type="checkbox" name="carnet" value="1" ${C.lignes ? "checked" : ""} />Joindre les renseignements du
+        carnet d'entretien (équipements, contrats, diagnostics, travaux)</label
+      >
       <div class="actions plein">
         <button value="pre">Pré-état daté</button><button value="etat">État daté</button
         ><button value="certificat">Certificat de l'article 20</button>
@@ -275,7 +284,7 @@ export async function pageEtatDate() {
     blocAvances(vue),
     aideDette(),
     aideQuiPaie(),
-    blocDocuments(),
+    blocDocuments(R),
   ].join("");
   const vendus = () => {
     P.forEach((x, i) => {
