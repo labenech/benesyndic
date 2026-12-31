@@ -131,7 +131,7 @@ def invitation(p):
             p,
             """Bonjour,
 
-Les documents de la copropriété sont maintenant en ligne sur Google Drive. Vous allez recevoir deux invitations de Google : une pour le dossier commun (règlement, diagnostics, carnet d'entretien, factures, dépenses et budgets), l'autre pour votre dossier privé, avec vos appels de fonds et vos relances éventuelles.
+Les documents de la copropriété sont maintenant en ligne sur Google Drive. Vous allez recevoir deux invitations de Google : une pour le dossier commun (règlement, diagnostics, carnet d'entretien, factures, dépenses et budgets), l'autre pour votre dossier privé, avec vos appels de fonds, votre répartition annuelle des charges et vos relances éventuelles.
 
 Pour les ouvrir, connectez-vous à un compte Google portant l'adresse mail qui a reçu l'invitation. Si cette adresse n'a pas de compte Google, vous pouvez en créer un gratuitement avec elle, sans changer d'adresse : https://accounts.google.com/signup
 

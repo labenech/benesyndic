@@ -164,10 +164,10 @@ def plan(db, racine, depuis):
     """
     choix, ans, docs, problemes = _lire(db, "choix", {}), annees(db, depuis), [], []
 
-    def ajouter(cle, groupe, titre, chemin, defaut=True, note="", **x):
-        docs.append(
-            dict(cle=cle, groupe=groupe, titre=titre, chemin=chemin, choisi=choix.get(cle, defaut), note=note, **x)
-        )
+    def ajouter(cle, groupe, titre, chemin, defaut=True, note="", fixe=False, **x):
+        """fixe : toujours publié, sans case à cocher."""
+        choisi = fixe or choix.get(cle, defaut)
+        docs.append(dict(cle=cle, groupe=groupe, titre=titre, chemin=chemin, choisi=choisi, note=note, fixe=fixe, **x))
 
     ajouter(
         "carnet",
@@ -284,7 +284,30 @@ def plan(db, racine, depuis):
             doc="relance",
             q=dict(date=r["date"], niveaux=f"{n}:{r['niveau']}", copro=n),
             prive=n,
-            source=courriers.original_relance(db, r["date"], n, r["niveau"]),
+            source=courriers.original(
+                db, dict(genre="relance", date=r["date"]), courriers.fichier_relance(r["date"], n, r["niveau"])
+            ),
+        )
+    # Seulement les exercices clôturés ici : l'application n'a pas le détail de ceux qui viennent d'un autre logiciel.
+    for r in lignes(
+        db,
+        """SELECT s.annee, s.coproprietaire n FROM cloture_solde s JOIN exercice x ON x.annee=s.annee
+        WHERE x.cloture_le IS NOT NULL ORDER BY 1, 2""",
+    ):
+        a, n, c = r["annee"], r["n"], copros.get(r["n"])
+        if a < depuis or not c or not c["dossier"]:
+            continue
+        titre, q = f"Répartition des charges {a}", dict(annee=str(a), copro=n)
+        ajouter(
+            f"repartition:{n}:{a}",
+            c["nom_complet"],
+            titre,
+            f"{PRIVE}/{c['dossier']}/{a}/{titre}.pdf",
+            fixe=True,
+            doc="repartition",
+            q=q,
+            prive=n,
+            source=courriers.original(db, q | dict(genre="repartition"), f"{courriers.nom_fichier(titre)}_{n}.pdf"),
         )
     return docs, copros, problemes
 
@@ -429,7 +452,7 @@ def comparer(db, rendre):
             return d["etat"] == "bloque" or (
                 d["choisi"] and (f["chemin"] == d["chemin"] or not os.path.isfile(_absolu(racine, f["chemin"])))
             )
-        num = f["cle"].split(":")[1] if f["cle"].startswith(("appel:", "relance:")) else None
+        num = f["cle"].split(":")[1] if f["cle"].startswith(("appel:", "relance:", "repartition:")) else None
         # Un ancien copropriétaire garde ses propres courriers, et un dossier privé douteux n'est pas touché.
         return num is not None and not (num in copros and copros[num]["dossier"])
 
@@ -610,6 +633,7 @@ def etat(db, rendre):
                     "facture",
                     "prive",
                     "remplacer",
+                    "fixe",
                 )
             }
             | dict(original=bool(d.get("source")))

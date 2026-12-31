@@ -60,10 +60,11 @@ def fichier_relance(date, num, niveau):
     return f"{nom_fichier(f'{m.NIVEAUX[niveau]} du {m.date_fr(date)}')}_{num}.pdf"
 
 
-def original_relance(db, date, num, niveau):
-    """Emplacement du courrier tel qu'il a été créé, ou None s'il n'existe pas."""
-    relatif = un(db, "SELECT dossier FROM courriers WHERE relance=?", date)
-    chemin = relatif and os.path.join(_absolu(relatif), fichier_relance(date, num, niveau))
+def original(db, d, nom):
+    """Emplacement d'un courrier de cette opération tel qu'il a été créé, ou None s'il n'existe pas."""
+    colonne, v = repere(d)
+    relatif = un(db, f"SELECT dossier FROM courriers WHERE {colonne}=?", v)
+    chemin = relatif and os.path.join(_absolu(relatif), nom)
     return chemin if chemin and complet(chemin) else None
 
 

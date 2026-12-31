@@ -59,7 +59,7 @@ function blocsPublication({E, groupes, bloc, prives, faire, aPartager}) {
                     ),
                   )
                   .join("")
-              : html`<p class="vide">Aucun appel de fonds ni relance à publier.</p>`
+              : html`<p class="vide">Aucun courrier à publier.</p>`
           }
           ${
             E.retirer.length
@@ -138,12 +138,16 @@ export async function pageExtranet() {
   const ligneDoc = d =>
     html`<tr>
       <td>
-        <input
-          type="checkbox"
-          data-doc-x="${h(d.cle)}"
-          aria-label="Publier ${h(d.titre)}"
-          ${d.choisi ? "checked" : ""}
-        />
+        ${
+          d.fixe
+            ? ""
+            : html`<input
+                type="checkbox"
+                data-doc-x="${h(d.cle)}"
+                aria-label="Publier ${h(d.titre)}"
+                ${d.choisi ? "checked" : ""}
+              />`
+        }
       </td>
       <td>${h(d.titre)}${d.note ? html`<br /><small>${h(d.note)}</small>` : ""}</td>
       <td class="${d.etat === "bloque" ? "doit" : ""}">${ETATS[d.etat]}</td>

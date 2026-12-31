@@ -7,7 +7,7 @@ La loi demande aux syndics professionnels un accès en ligne aux documents. Un s
 | Dossier | Contenu | Partagé avec |
 |---|---|---|
 | 1 Dossiers communs | Carnet d'entretien, budgets, relevés des dépenses, et ce que vous y déposez | Tous les copropriétaires |
-| 2 Dossiers privés | Un sous-dossier par copropriétaire : ses appels de fonds, ses relances | Chacun, seulement le sien |
+| 2 Dossiers privés | Un sous-dossier par copropriétaire : ses appels de fonds, ses répartitions de charges, ses relances | Chacun, seulement le sien |
 | 3 Dossier de secours | De quoi reprendre la gestion sans vous | Une ou deux personnes de confiance |
 
 ## 12.2 Mettre l'extranet en route
@@ -27,6 +27,8 @@ La loi demande aux syndics professionnels un accès en ligne aux documents. Un s
 > **Attention.** Ne partagez jamais le dossier « 2 Dossiers privés » en entier, ni le dossier principal de l'extranet : chacun verrait les comptes des autres. Partagez seulement le sous-dossier de la personne.
 
 Certains documents ne sont pas publiés automatiquement : règlement de copropriété, plans, diagnostics, anciens documents. Déposez-les vous-même dans les dossiers créés, BénéSyndic n'y touchera pas. Ne mettez rien de personnel dans « 1 Dossiers communs ».
+
+La répartition des charges de chaque exercice clôturé dans BénéSyndic va d'office dans le dossier privé de chacun, sans case à cocher. Celles des années clôturées dans un autre logiciel sont à déposer vous-même.
 
 Les relances notées dans **Impayés et relances** vont dans le dossier privé de la personne concernée. Décochez celles que vous ne voulez pas y mettre. Ce dépôt ne remplace ni le mail, ni la lettre recommandée d'une mise en demeure.
 

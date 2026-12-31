@@ -30,13 +30,14 @@ class TestDossiers(Copropriete):
         with tempfile.TemporaryDirectory() as tmp:
             try:
                 base.DONNEES, racine = os.path.join(tmp, "donnees"), os.path.join(tmp, "Extranet")
+                db.execute("UPDATE coproprietaire SET nom='PERSONNE'||numero")
                 extranet.regler(db, racine, 2030)
                 m.valider_appel(db, "2030-01-01", "budget", "Appel", "701001")
                 m.noter_relance(db, "2030-03-01", {"1": 1, "2": 3})
                 d = dict(genre="relance", date="2030-03-01", niveaux={"2": 3})
                 courriers.creer(db, d, catalogue.lot_de_documents(db, d), catalogue.document, imprimer)
-                original = courriers.original_relance(db, "2030-03-01", "2", 3)
-                self.assertIsNone(courriers.original_relance(db, "2030-03-01", "1", 1))
+                original = courriers.original(db, d, courriers.fichier_relance("2030-03-01", "2", 3))
+                self.assertIsNone(courriers.original(db, d, courriers.fichier_relance("2030-03-01", "1", 1)))
                 pathlib.Path(original).write_text("ORIGINAL %%EOF", encoding="utf-8")
                 ranger = lambda: extranet.ranger(db, catalogue.document, imprimer, 99)
                 ranger()
@@ -60,6 +61,31 @@ class TestDossiers(Copropriete):
                 extranet.choisir(db, "relance:1:2030-03-01:1", False)
                 ranger()
                 self.assertEqual(set(prives()), {deux})
+                # La répartition arrive d'office après la clôture, le courrier d'origine d'abord, et part si elle est annulée.
+                parts = lambda: {
+                    f.parent.parent.name[0]: f.read_text(encoding="utf-8")
+                    for f in pathlib.Path(racine).rglob("2030/Répartition des charges 2030.pdf")
+                }
+                ranger()
+                self.assertEqual(parts(), {})
+                outils.horloge = lambda: "2031-01-15"
+                m.cloturer(db, 2030)
+                extranet.choisir(db, "repartition:1:2030", False)
+                ranger()
+                noms = {r["numero"]: r["nom"] for r in m.lignes(db, "SELECT numero, nom FROM coproprietaire")}
+                publies = parts()
+                self.assertEqual(set(publies), set(noms))
+                for n, html in publies.items():
+                    self.assertEqual({x for x in noms if noms[x] in html}, {n})
+                d = dict(genre="repartition", annee="2030")
+                courriers.creer(db, d, catalogue.lot_de_documents(db, d), catalogue.document, imprimer)
+                envoye = courriers.original(db, d, "Répartition_des_charges_2030_2.pdf")
+                pathlib.Path(envoye).write_text("ENVOYÉ %%EOF", encoding="utf-8")
+                ranger()
+                self.assertEqual(parts()["2"], "ENVOYÉ %%EOF")
+                m.annuler_cloture(db, 2030)
+                ranger()
+                self.assertEqual(parts(), {})
             finally:
                 base.DONNEES = avant
 
