@@ -150,6 +150,70 @@ class TestMails(Copropriete):
                 self.assertRaisesRegex(m.Erreur, "mot de passe", courriel.verifier_envoyes, p)
             self.assertRaisesRegex(m.Erreur, "serveur IMAP", courriel.verifier_envoyes, p | dict(imap_serveur=""))
 
+    def _faux_smtp(self, extensions):
+        """Serveur d'envoi local, qui n'envoie rien : renvoie son port et les commandes reçues."""
+        import socketserver
+        import threading
+
+        recu = []
+
+        class Session(socketserver.StreamRequestHandler):
+            def handle(self):
+                dire = lambda t: self.wfile.write(t.encode() + b"\r\n")
+                dire("220 essai")
+                for l in self.rfile:
+                    l = l.decode().strip()
+                    recu.append(l)
+                    if l.upper().startswith("EHLO"):
+                        for x in ["essai", *extensions]:
+                            dire(f"250-{x}")
+                        dire("250 AUTH PLAIN")
+                    elif l.upper() == "DATA":
+                        dire("354 allez-y")
+                        while (l := self.rfile.readline()) != b".\r\n":
+                            recu.append(l.decode().strip())
+                        dire("250 ok")
+                    else:
+                        dire("235 ok" if l.startswith("AUTH") else "221 fin" if l.upper() == "QUIT" else "250 ok")
+
+        serveur = socketserver.ThreadingTCPServer(("127.0.0.1", 0), Session)
+        threading.Thread(target=serveur.serve_forever, daemon=True).start()
+        self.addCleanup(serveur.server_close)
+        self.addCleanup(serveur.shutdown)
+        return serveur.server_address[1], recu
+
+    def test_accuses(self):
+        """L'accusé de distribution n'est demandé qu'à un serveur qui le propose ; sinon le message part quand même."""
+        import smtplib
+
+        p = dict(smtp_serveur="smtp.invalid", smtp_expediteur="moi@x.invalid")
+        notify = "NOTIFY=SUCCESS,DELAY,FAILURE"
+        for extensions, demandes, rcpt, manque in (
+            (["DSN"], dict(lecture=True, distribution=True), [f"RCPT TO:<a@x.invalid> {notify}"], False),
+            (["DSN"], dict(), ["RCPT TO:<a@x.invalid>"], False),
+            ([], dict(distribution=True), ["RCPT TO:<a@x.invalid>"], True),
+        ):
+            port, recu = self._faux_smtp(extensions)
+            local = lambda h, n, timeout, context, port=port: smtplib.SMTP("127.0.0.1", port, timeout=5)
+            suite = {}
+            with (
+                unittest.mock.patch("smtplib.SMTP_SSL", local),
+                unittest.mock.patch("courriel.relire", return_value="x"),
+            ):
+                self.assertEqual(courriel.envoyer(p, "s", ["a@x.invalid"], "o", "m", [], suite, **demandes), [])
+            commandes = [" ".join(l.split()) for l in recu]
+            self.assertEqual(
+                [
+                    l.replace("rcpt ", "RCPT ").replace(" to:", " TO:")
+                    for l in commandes
+                    if l.upper().startswith("RCPT")
+                ],
+                [*rcpt, "RCPT TO:<moi@x.invalid>"],
+            )
+            self.assertEqual("Disposition-Notification-To: moi@x.invalid" in commandes, bool(demandes.get("lecture")))
+            self.assertEqual("distribution" in suite, manque)
+            self.assertIn("m", commandes)
+
     def test_message_thunderbird(self):
         """Une virgule, un guillemet ou une apostrophe ne coupe pas le message, et chaque pièce jointe reste entière."""
         fichiers = [os.path.join(base.DONNEES, n) for n in ("Été, 100%.pdf", "l'autre.pdf")]

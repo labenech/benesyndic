@@ -17,8 +17,26 @@ export async function ouvrirEnvoi(d, choisis, apres, fini, renvoi) {
         ${champ("objet", "Objet", R.objet, "required", "plein")}<label class="plein"
           >Message<textarea name="message" rows="6" required>${h(R.message)}</textarea>
         </label>
+        ${
+          tb
+            ? html`<p class="sous plein">
+                Pour demander un accusé, ouvrez le menu Options de chaque message dans Thunderbird : « Demander un
+                accusé de réception » pour la lecture, « Notification de l'état de la distribution » pour la
+                distribution.
+              </p>`
+            : html`<label class="case"
+                  ><input type="checkbox" name="accuse_lecture" value="1" />Demander un accusé de lecture</label
+                ><label class="case"
+                  ><input type="checkbox" name="accuse_distribution" value="1" />Demander un accusé de
+                  distribution</label
+                >
+                <p class="sous plein">
+                  Les accusés arrivent dans votre boîte mail. Le destinataire peut refuser l'accusé de lecture, et
+                  certains serveurs n'envoient pas l'accusé de distribution.
+                </p>`
+        }
       </form>
-      <div class="defile">
+      <div class="defile basse">
         ${tableau(
           ["", "Copropriétaire", "Destinataires", "Pièces jointes", "État"],
           E.map(

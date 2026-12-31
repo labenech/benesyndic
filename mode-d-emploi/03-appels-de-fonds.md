@@ -43,6 +43,8 @@ La même fenêtre sert pour les appels, les relances et les comptes de fin d'ann
 3. En envoi direct, faites d'abord un essai vers votre propre adresse, puis cliquez sur **Envoyer**.
 4. Avec Thunderbird, cliquez sur **Ouvrir dans Thunderbird**. Les messages s'ouvrent par dix. Envoyez-les, puis revenez dans BénéSyndic et cliquez sur le bouton qui note ces messages comme envoyés. Sans ce clic, l'application ne sait pas qu'ils sont partis.
 
+En envoi direct, deux cases permettent de demander un **accusé de lecture** et un **accusé de distribution**. Les réponses arrivent dans votre boîte mail. L'absence de réponse ne prouve rien : le destinataire peut refuser l'accusé de lecture, et certains serveurs n'envoient pas l'accusé de distribution. Avec Thunderbird, demandez-les dans le menu **Options** de chaque message ouvert.
+
 La page **Mails envoyés**, dans le groupe **Copropriété**, garde la trace des envois.
 
 ## 3.5 Retrouver, renvoyer ou annuler un appel

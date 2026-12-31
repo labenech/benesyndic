@@ -230,10 +230,12 @@ def ouvrir_thunderbird(p, destinataires, objet, message, fichiers):
         pass
 
 
-def envoyer(p, secret, destinataires, objet, message, pieces, suite=None):
+def envoyer(p, secret, destinataires, objet, message, pieces, suite=None, lecture=False, distribution=False):
     """Envoie un seul message. Renvoie les adresses refusées par le serveur.
 
-    suite : reçoit sous « copie » ce qui a empêché de ranger une copie dans les messages envoyés. Le message, lui, est parti.
+    suite : reçoit sous « copie » ce qui a empêché de ranger une copie dans les messages envoyés, et sous
+    « distribution » l'absence d'accusé. Le message, lui, est parti.
+    lecture, distribution : accusés demandés. Le premier dépend du destinataire, le second des serveurs (RFC 3461).
     """
     serveur, expediteur = p.get("smtp_serveur", "").strip(), p.get("smtp_expediteur", "").strip()
     if not serveur or not expediteur:
@@ -248,6 +250,8 @@ def envoyer(p, secret, destinataires, objet, message, pieces, suite=None):
         " ".join(objet.split()),
     )
     m["Date"], m["Message-ID"] = formatdate(localtime=True), make_msgid(domain=adresse.split("@")[1])
+    if lecture:
+        m["Disposition-Notification-To"] = adresse
     m.set_content(message)
     for nom, contenu in pieces:
         m.add_attachment(contenu, maintype="application", subtype="pdf", filename=nom)
@@ -264,7 +268,16 @@ def envoyer(p, secret, destinataires, objet, message, pieces, suite=None):
             if p.get("smtp_securite", "ssl") != "ssl":
                 c.starttls(context=contexte)
             c.login(p.get("smtp_utilisateur", "").strip() or expediteur, mot)
-            refus = [a for a in c.send_message(m, from_addr=adresse, to_addrs=tous) if a != adresse]
+            options = {}
+            if distribution and c.has_extn("dsn"):
+                options = dict(mail_options=["RET=HDRS"], rcpt_options=["NOTIFY=SUCCESS,DELAY,FAILURE"])
+                poster = c.rcpt  # la copie cachée du syndic n'a pas besoin d'accusé
+                c.rcpt = lambda a, o=(): poster(a, o if a in destinataires else ())
+            elif distribution and suite is not None:
+                suite["distribution"] = (
+                    "Votre serveur d'envoi ne propose pas l'accusé de distribution : le message est parti sans cette demande."
+                )
+            refus = [a for a in c.send_message(m, from_addr=adresse, to_addrs=tous, **options) if a != adresse]
     except smtplib.SMTPAuthenticationError:
         raise Erreur("La messagerie refuse l'identifiant ou le mot de passe.")
     except smtplib.SMTPRecipientsRefused:
