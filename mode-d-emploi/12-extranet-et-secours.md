@@ -7,7 +7,7 @@ La loi demande aux syndics professionnels un accès en ligne aux documents. Un s
 | Dossier | Contenu | Partagé avec |
 |---|---|---|
 | 1 Dossiers communs | Carnet d'entretien, budgets, relevés des dépenses, et ce que vous y déposez | Tous les copropriétaires |
-| 2 Dossiers privés | Un sous-dossier par copropriétaire : ses appels, ses décomptes | Chacun, seulement le sien |
+| 2 Dossiers privés | Un sous-dossier par copropriétaire : ses appels de fonds, ses relances | Chacun, seulement le sien |
 | 3 Dossier de secours | De quoi reprendre la gestion sans vous | Une ou deux personnes de confiance |
 
 ## 12.2 Mettre l'extranet en route
@@ -28,7 +28,11 @@ La loi demande aux syndics professionnels un accès en ligne aux documents. Un s
 
 Certains documents ne sont pas publiés automatiquement : règlement de copropriété, plans, diagnostics, anciens documents. Déposez-les vous-même dans les dossiers créés, BénéSyndic n'y touchera pas. Ne mettez rien de personnel dans « 1 Dossiers communs ».
 
-Ensuite, cliquez sur **Mettre le dossier à jour** après chaque appel, chaque clôture et chaque assemblée. Après une vente ou un changement d'adresse mail, la page signale les accès à changer.
+Les relances notées dans **Impayés et relances** vont dans le dossier privé de la personne concernée. Décochez celles que vous ne voulez pas y mettre. Ce dépôt ne remplace ni le mail, ni la lettre recommandée d'une mise en demeure.
+
+Si un document est **Bloqué**, la raison est écrite sous son nom. Le plus souvent, un fichier du même nom a été déposé à la main dans le dossier. Cliquez sur **Remplacer**, puis sur **Mettre le dossier à jour**.
+
+Ensuite, cliquez sur **Mettre le dossier à jour** après chaque appel, chaque relance, chaque clôture et chaque assemblée. Après une vente ou un changement d'adresse mail, la page signale les accès à changer.
 
 ## 12.3 Le dossier de secours
 

@@ -90,9 +90,9 @@ La page « Extranet » remplit un dossier de l'ordinateur, par exemple `G:\Mon D
 BénéSyndic ne se connecte pas à Google : vous partagez vous-même chaque dossier, une fois, en lecture et avec des adresses précises.
 
 - `1 Dossiers communs` : carnet d'entretien et, par année, factures, relevé général des dépenses et budget. Partagé avec tous.
-- `2 Dossiers privés` : un sous-dossier par copropriétaire, avec ses appels par année. Ne le partagez pas en entier : partagez chaque sous-dossier avec lui seul.
+- `2 Dossiers privés` : un sous-dossier par copropriétaire, avec ses appels et ses relances par année. Ne le partagez pas en entier : partagez chaque sous-dossier avec lui seul.
 
-Un document décoché est retiré à la mise à jour suivante. Les fichiers que vous déposez vous-même ne sont jamais modifiés.
+Un document décoché est retiré à la mise à jour suivante. Les fichiers que vous déposez vous-même ne sont jamais modifiés, sauf si vous cliquez sur « Remplacer ».
 Après une vente ou un changement d'adresse mail, la page indique les accès à ajouter et à retirer.
 Avec un compte Google gratuit, chaque destinataire a besoin d'un compte Google, qui peut être créé avec son adresse habituelle.
 

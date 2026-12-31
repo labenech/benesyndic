@@ -59,7 +59,7 @@ function blocsPublication({E, groupes, bloc, prives, faire, aPartager}) {
                     ),
                   )
                   .join("")
-              : html`<p class="vide">Aucun appel de fonds à publier.</p>`
+              : html`<p class="vide">Aucun appel de fonds ni relance à publier.</p>`
           }
           ${
             E.retirer.length
@@ -148,7 +148,10 @@ export async function pageExtranet() {
       <td>${h(d.titre)}${d.note ? html`<br /><small>${h(d.note)}</small>` : ""}</td>
       <td class="${d.etat === "bloque" ? "doit" : ""}">${ETATS[d.etat]}</td>
       <td class="n">
-        <a target="_blank" rel="noopener" href="${d.facture ? `${C}/facture/${d.facture}` : h(doc(d.doc, d.q))}"
+        ${d.remplacer ? html`<button class="second petit" data-remplacer="${h(d.cle)}">Remplacer</button> ` : ""}<a
+          target="_blank"
+          rel="noopener"
+          href="${d.facture ? `${C}/facture/${d.facture}` : d.original ? h(`${C}/courrier.pdf?${new URLSearchParams({genre: d.doc, ...d.q})}`) : h(doc(d.doc, d.q))}"
           >Voir</a
         >
       </td>
@@ -191,6 +194,12 @@ export async function pageExtranet() {
     $$("details").forEach((d, i) => {
       d.open = o[i];
     });
+  });
+  sur("[data-remplacer]", "click", async b => {
+    if (!confirm("Le fichier déjà présent dans le dossier sera remplacé par celui de BénéSyndic. Continuer ?")) return;
+    await envoyer("extranet_remplacer", {cle: b.dataset.remplacer});
+    await pageExtranet();
+    dire("C'est noté. Cliquez sur « Mettre le dossier à jour » pour le remplacer.");
   });
   sur("#ranger", "click", async b => {
     let r,

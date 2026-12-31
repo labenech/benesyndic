@@ -7,6 +7,7 @@ La table « courriers » retient le dossier de chaque opération et la date où 
 import csv
 import datetime
 import os
+import re
 
 import base
 import metier as m
@@ -47,6 +48,23 @@ def validee_le(db, d):
             or ""
         )
     return v if un(db, "SELECT 1 FROM relance WHERE date=?", v) else ""
+
+
+def nom_fichier(texte):
+    """Remplace ce qu'un nom de fichier ne peut pas contenir."""
+    return re.sub(r"[^\w-]+", "_", texte).strip("_")
+
+
+def fichier_relance(date, num, niveau):
+    """Nom du PDF : il porte le niveau de relance de son copropriétaire."""
+    return f"{nom_fichier(f'{m.NIVEAUX[niveau]} du {m.date_fr(date)}')}_{num}.pdf"
+
+
+def original_relance(db, date, num, niveau):
+    """Emplacement du courrier tel qu'il a été créé, ou None s'il n'existe pas."""
+    relatif = un(db, "SELECT dossier FROM courriers WHERE relance=?", date)
+    chemin = relatif and os.path.join(_absolu(relatif), fichier_relance(date, num, niveau))
+    return chemin if chemin and complet(chemin) else None
 
 
 def complet(chemin):

@@ -75,11 +75,6 @@ COMPTES_ANNUELS = [
 ]
 
 
-def _nom_fichier(texte):
-    """Remplace ce qu'un nom de fichier ne peut pas contenir."""
-    return re.sub(r"[^\w-]+", "_", texte).strip("_")
-
-
 # Chaque fonction _lot_x reçoit la demande de la page et renvoie :
 #   titre, annee, nums : objet de l'envoi, dossier de l'année, copropriétaires concernés ;
 #   q                  : paramètres du document ;
@@ -141,12 +136,9 @@ def _lot_relance(db, d):
         nums=nums,
         q=q,
         autres=[f"{x} du {jour}" for x in ("Relance", *m.NIVEAUX.values(), "Relance 1", "Relance 2", "Relance 3")],
-        nom=_nom_fichier(f"Relances du {jour}"),  # toutes les relances d'un jour sont ensemble
+        nom=courriers.nom_fichier(f"Relances du {jour}"),  # toutes les relances d'un jour sont ensemble
         # Chaque fichier porte le niveau de son copropriétaire.
-        pieces={
-            n: [(f"{_nom_fichier(f'{m.NIVEAUX[niveaux[n]]} du {jour}')}_{n}.pdf", "relance", q | dict(copro=n))]
-            for n in nums
-        },
+        pieces={n: [(courriers.fichier_relance(date, n, niveaux[n]), "relance", q | dict(copro=n))] for n in nums},
         ensemble=q | dict(niveaux=ecrire(notees or niveaux)),
     )
 
@@ -158,7 +150,7 @@ def _lot_releve(db, d):
         raise Erreur("Ce compte n'est pas celui d'un copropriétaire.")
     num, q = c["numero"], dict(debut=debut, fin=fin, compte=c["compte"])
     titre = f"Relevé de compte du {documents.fr(debut)} au {documents.fr(fin)}"
-    pieces = {num: [(f"{_nom_fichier(titre)}_{num}.pdf", "grand-livre", q)]}
+    pieces = {num: [(f"{courriers.nom_fichier(titre)}_{num}.pdf", "grand-livre", q)]}
     return dict(titre=titre, annee=fin[:4], nums=[num], q=q, pieces=pieces)
 
 
@@ -194,9 +186,9 @@ def _lot_convocation(db, d):
         ]
         for titre, doc, x in joints:
             if doc == "repartition":  # chacun reçoit seulement la sienne
-                pieces[n].append((f"{_nom_fichier(titre)}_{n}.pdf", doc, dict(annee=annee, copro=n)))
+                pieces[n].append((f"{courriers.nom_fichier(titre)}_{n}.pdf", doc, dict(annee=annee, copro=n)))
             else:
-                pieces[n].append((f"{_nom_fichier(titre)}.pdf", doc, x | dict(annee=annee)))
+                pieces[n].append((f"{courriers.nom_fichier(titre)}.pdf", doc, x | dict(annee=annee)))
     titre = f"Convocation à l'assemblée générale du {documents.fr(a['date'])}"
     return dict(titre=titre, annee=a["date"][:4], nums=nums, q=q, pieces=pieces)
 
@@ -210,7 +202,7 @@ def _lot_pv(db, d):
     pieces = {
         n: [
             (f"Notification_{n}.pdf", "notification", q | dict(copro=n)),
-            (f"{_nom_fichier(titre)}.pdf", "pv", q),
+            (f"{courriers.nom_fichier(titre)}.pdf", "pv", q),
         ]
         for n in nums
     }
@@ -235,7 +227,7 @@ def lot_de_documents(db, d):
     if genre not in LOTS:
         raise Erreur("Document inconnu.")
     x = LOTS[genre](db, d)
-    nom = x.get("nom") or _nom_fichier(x["titre"])
+    nom = x.get("nom") or courriers.nom_fichier(x["titre"])
     pieces = x.get("pieces")
     if pieces is None:
         pieces = {n: [(f"{nom}_{n}.pdf", genre, x["q"] | dict(copro=n))] for n in x["nums"]}

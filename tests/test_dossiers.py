@@ -9,6 +9,7 @@ from commun import Copropriete  # isort: skip  (en premier : il indique où est 
 
 import base
 import configuration
+import courriers
 import extranet
 import metier as m
 import passation
@@ -18,6 +19,50 @@ from web import catalogue, evolution, lectures, reglages
 
 
 class TestDossiers(Copropriete):
+    def test_relances_dans_l_extranet(self):
+        """Chacun ne reçoit que sa relance : le courrier d'origine s'il existe, et il ne change plus après un règlement."""
+        db, outils.horloge = self.db, lambda: "2030-06-15"
+        imprimer = lambda pieces: [
+            pathlib.Path(f).write_text(catalogue.document(db, doc, q) + "%%EOF", encoding="utf-8")
+            for f, doc, q in pieces
+        ]
+        avant = base.DONNEES
+        with tempfile.TemporaryDirectory() as tmp:
+            try:
+                base.DONNEES, racine = os.path.join(tmp, "donnees"), os.path.join(tmp, "Extranet")
+                extranet.regler(db, racine, 2030)
+                m.valider_appel(db, "2030-01-01", "budget", "Appel", "701001")
+                m.noter_relance(db, "2030-03-01", {"1": 1, "2": 3})
+                d = dict(genre="relance", date="2030-03-01", niveaux={"2": 3})
+                courriers.creer(db, d, catalogue.lot_de_documents(db, d), catalogue.document, imprimer)
+                original = courriers.original_relance(db, "2030-03-01", "2", 3)
+                self.assertIsNone(courriers.original_relance(db, "2030-03-01", "1", 1))
+                pathlib.Path(original).write_text("ORIGINAL %%EOF", encoding="utf-8")
+                ranger = lambda: extranet.ranger(db, catalogue.document, imprimer, 99)
+                ranger()
+                prives = lambda: {
+                    f.relative_to(racine).as_posix(): f.read_text(encoding="utf-8")
+                    for f in pathlib.Path(racine).rglob("*2030-03-01*.pdf")
+                }
+                fichiers = prives()
+                un_, deux = sorted(fichiers)
+                self.assertRegex(un_, "^2 Dossiers privés/1 .*/2030/2030-03-01 Rappel de règlement.pdf$")
+                self.assertRegex(deux, "^2 Dossiers privés/2 .*/2030/2030-03-01 Mise en demeure de payer.pdf$")
+                self.assertEqual(fichiers[deux], "ORIGINAL %%EOF")
+                # Un règlement daté d'avant, ou l'original perdu : ce qui est en ligne ne bouge pas.
+                for n in ("1", "2"):
+                    compte = db.execute("SELECT compte FROM coproprietaire WHERE numero=?", (n,)).fetchone()[0]
+                    m.virement(db, "2030-02-01", "OD", "Règlement", "512100", compte, 10)
+                os.remove(original)
+                self.assertEqual(ranger()["faits"], 0)
+                self.assertEqual(prives(), fichiers)
+                # Décochée, elle est retirée.
+                extranet.choisir(db, "relance:1:2030-03-01:1", False)
+                ranger()
+                self.assertEqual(set(prives()), {deux})
+            finally:
+                base.DONNEES = avant
+
     def test_extranet(self):
         """Chaque dossier privé ne reçoit que les appels de son copropriétaire, et les fichiers de l'utilisateur sont gardés."""
 
@@ -91,6 +136,17 @@ class TestDossiers(Copropriete):
                     f.write("à la main")
                 extranet.choisir(db, "depenses:2030", True)
                 self.assertEqual(etats()["depenses:2030"], "bloque")
+                # Sur demande, il est remplacé, et seulement lui.
+                self.assertRaises(m.Erreur, extranet.remplacer, db, "carnet", catalogue.document)
+                reglages.post_extranet_remplacer(db, dict(cle="depenses:2030"))
+                self.assertEqual((etats()["depenses:2030"], lire(main)), ("refaire", "à la main"))
+                ranger()
+                self.assertEqual((etats()["depenses:2030"], "à la main" in lire(main)), ("a_jour", False))
+                extranet.choisir(db, "depenses:2030", False)
+                ranger()
+                with open(os.path.join(racine, *main.split("/")), "w", encoding="utf-8") as f:
+                    f.write("à la main")
+                extranet.choisir(db, "depenses:2030", True)
                 # Une facture décochée disparaît.
                 extranet.choisir(db, "facture:abc", False)
                 ranger()
