@@ -40,7 +40,7 @@ L'état daté suit les rubriques du questionnaire des notaires. « Néant » sig
 
 Le document s'ouvre avec un encadré **À vérifier**, qui n'est là que pour vous. Relisez les points signalés, puis cliquez sur **Imprimer ou enregistrer en PDF**.
 
-![L'état daté](images/doc-etat.png)
+![Les premières pages de l'état daté](images/doc-etat.png)
 
 > **Exemple.** Durand vend les lots 2 et 5. L'état daté indique 855 € d'avance, 413,25 € de fonds de travaux et 730,75 € restant dus par le vendeur.
 

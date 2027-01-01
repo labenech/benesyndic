@@ -74,6 +74,8 @@ Page **Lots et tantièmes**.
 
 ![Le tableau des lots et de leurs tantièmes](images/lots-tantiemes.png)
 
+Si l'immeuble a des compteurs individuels, cochez aussi **Compteur d'eau** pour chaque lot équipé (chapitre 7.1).
+
 Un lot qui ne participe pas à une clé reste vide dans la colonne. Si toutes les clés ne tiennent pas à l'écran, cliquez sur **Choisir les clés affichées**.
 
 > **Attention.** Un total faux fausse tous les appels de l'année. Vérifiez-le avant le premier appel.

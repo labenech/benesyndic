@@ -32,6 +32,15 @@ Chaque part est arrondie au centime. D'un trimestre à l'autre, un appel peut do
 
 ![Le courrier reçu par un copropriétaire](images/courrier-appel-1.png)
 
+Les PDF portent le nom de l'opération. Pour le deuxième appel sur budget de 2026 :
+
+| Fichier | Contenu |
+|---|---|
+| `appeldefondssurbudget_2026-2.pdf` | Les courriers de tous les copropriétaires |
+| `appeldefondssurbudget_2026-2_20001.pdf` | Le courrier du copropriétaire n° 20001, celui qui part par mail et va dans son dossier privé |
+
+Les relances et les répartitions de charges suivent la même règle. Les PDF créés avant la version 2.2.10 gardent leur ancien nom.
+
 ## 3.4 La fenêtre d'envoi par mail
 
 La même fenêtre sert pour les appels, les relances et les comptes de fin d'année.
