@@ -36,8 +36,8 @@ Envoi des documents par mail
 Appels de fonds, répartition des charges et relances
 - Trois étapes, dans l'ordre : « Prévisualiser » n'enregistre rien. « Valider et créer les documents » (ou « Clôturer et
   créer les documents ») passe les écritures et crée les PDF. « Envoyer par mail » montre la liste avant l'envoi.
-- Les PDF sont dans « documents », par année puis par opération : un par copropriétaire, et « Tous les courriers.pdf »
-  pour l'impression. « Renvoyer un document » redonne le document d'origine à une personne.
+- Les PDF sont dans « documents », par année puis par opération : un par copropriétaire, et un
+  fichier complet pour l'impression. Par exemple « appeldefondssurbudget_2026-2_20001.pdf » et « appeldefondssurbudget_2026-2.pdf ». « Renvoyer un document » redonne le document d'origine à une personne.
 - Le calendrier des appels se règle dans « Budgets ».
 
 Fin d'année
@@ -57,10 +57,12 @@ Assemblée générale
 Vente d'un lot
 - « États datés » donne l'avance de chaque lot et sa part du fonds de travaux, et prépare le pré-état daté
   ou l'état daté. Vérifiez d'abord les avances par lot, puis relisez et complétez le document.
+  Les assurances, les travaux votés et la fibre optique viennent du carnet d'entretien.
 
 Extranet des copropriétaires (facultatif)
 - Installez Google Drive pour ordinateur et connectez-le au compte Google de la copropriété.
 - Dans « Extranet », choisissez le dossier, relisez les documents cochés, puis mettez le dossier à jour.
+  Les appels, les relances et les répartitions de charges vont dans le dossier privé de chacun.
 - Partagez ensuite chaque dossier sur drive.google.com, en « Lecteur ». Ne partagez jamais en entier
   « 2 Dossiers privés » : chacun ne doit voir que le sien.
 
@@ -78,10 +80,11 @@ Changement de syndic
   de l'extranet : ils sont listés dans « Passation » et joints au dossier. Ce dossier est partagé avec tous.
 
 Relevés d'eau (seulement avec des compteurs individuels : le choix est dans « Clés de répartition »)
-- La page propose le montant et les m³ d'après les factures. Saisissez les index, choisissez de tout répartir ou de
+- La page propose le montant et les m³ d'après les factures. Les lots équipés se cochent dans « Lots et tantièmes ».
+  Saisissez les index au fur et à mesure, ils sont gardés aussitôt. Choisissez de tout répartir ou de
   laisser une part sur la clé commune, puis validez les consommations.
 - « Afficher les écritures » montre ce qui sera enregistré, « Valider les écritures » les passe, et un bouton permet de
-  les annuler tant que l'exercice est ouvert.
+  les annuler tant que l'exercice est ouvert. Le résultat est gardé en PDF.
 
 Plusieurs copropriétés
 - « Mes copropriétés », puis « Ajouter une copropriété ». La copropriété ouverte est affichée en haut du menu.
