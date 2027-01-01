@@ -1,5 +1,5 @@
 /* Page « Relevés d'eau », affichée seulement avec des compteurs individuels. */
-import {$, $$, champs, page, sur} from "../outils/ecran.js";
+import {$, $$, champs, dire, page, sur} from "../outils/ecran.js";
 import {brut, centimes, eur, fr, h, html, nb, nombre} from "../outils/texte.js";
 import {
   champ,
@@ -13,24 +13,14 @@ import {
   titre,
 } from "../outils/composants.js";
 import {enregistrer, enregistrerIci, rester} from "../outils/navigation.js";
-import {envoyer, lire} from "../outils/serveur.js";
+import {C as C_URL, envoyer, lire} from "../outils/serveur.js";
 import {nomCompte, nomCopro, S} from "../outils/etat.js";
 
 const compteurs = E =>
-  html`<div class="bloc">
-      <h2>Lots équipés d'un compteur individuel</h2>
-      <p class="sous">
-        Sans compteur individuel, l'eau se répartit aux tantièmes : choisissez alors un autre mode dans
-        <a href="#cles">Clés de répartition</a>, et cette page disparaît.
-      </p>
-      <form id="cpt">
-        <fieldset class="plein">
-          <legend>Lots</legend>
-          ${S.lots.map(l => html`<label class="case"><input type="checkbox" name="lot" value="${l.numero}" ${E.releves.some(r => r.lot === l.numero) ? "checked" : ""} />${l.numero}, ${h(nomCopro(l.coproprietaire))}</label>`).join("")}
-        </fieldset>
-        <button class="second">Enregistrer les compteurs</button>
-      </form>
-    </div>
+  html`<p class="sous">
+      Lots équipés d'un compteur individuel : ${E.releves.map(r => r.lot).join(", ") || "aucun"}. Cette liste se change
+      dans <a href="#lots">Lots et tantièmes</a>, colonne « Compteur d'eau ».
+    </p>
     <div class="bloc">
       <h2>Répartition de l'abonnement d'eau</h2>
       <p class="sous">
@@ -118,7 +108,8 @@ function blocFactures({E, cle, fige, P}) {
 function blocCompteurs({E, lot, X, P, plusieurs, cle, abonnement, fige}) {
   return html`<div class="bloc">
     <h2>2. Compteurs et prix du m³</h2>
-    ${E.faites ? message(`Les écritures sont validées. Pour changer un relevé ou le calcul, annulez-les d'abord, plus bas.`, "ok") : E.valide ? message(`Consommations validées. Vous pouvez encore les corriger, puis les valider à nouveau.`, "ok") : message(`Vérifiez les anciens index avant de valider.`)}
+    ${E.faites ? message(`Les écritures sont validées. Pour changer un relevé ou le calcul, annulez-les d'abord, plus bas.`, "ok") : E.valide ? message(`Consommations validées. Vous pouvez encore les corriger, puis les valider à nouveau.`, "ok") : message(`Vérifiez les anciens index. Chaque index est enregistré dès que vous l'avez tapé : vous pouvez compléter au fur et à mesure.`)}
+    <p class="sous" id="manque"></p>
     <form id="f">
       ${tableau(
         ["Lot", "Copropriétaire", ">Ancien index", ">Nouvel index", ">Consommation (m³)", ">Montant (€)"],
@@ -191,7 +182,15 @@ function blocEcritures({E, tableEcritures, a}) {
       E.faites
         ? html`${tableEcritures(E.ecritures)}
             <div class="actions">
-              ${lien("Imprimer la répartition", "eau", {annee: a})}${E.ouvert ? html`<button class="danger" id="annuler-eau">Annuler les écritures</button>` : ""}
+              ${
+                E.pdf
+                  ? html`<a class="bouton" target="_blank" rel="noopener" href="${C_URL}/eau.pdf?annee=${a}"
+                      >Ouvrir le PDF de la répartition</a
+                    >`
+                  : html`${lien("Imprimer la répartition", "eau", {annee: a})}<button class="second" id="pdf-eau">
+                        Créer le PDF
+                      </button>`
+              }${E.ouvert ? html`<button class="danger" id="annuler-eau">Annuler les écritures</button>` : ""}
             </div>`
         : E.valide
           ? html`<div class="actions"><button class="second" id="voir-eau">Afficher les écritures</button></div>
@@ -233,7 +232,14 @@ export async function pageEau() {
     `Exercice ${a}. Complétez les factures, relevez les compteurs, puis validez les écritures.`,
   );
   if (!E.releves.length) {
-    page.innerHTML = intro + archives + compteurs(E);
+    page.innerHTML =
+      intro +
+      message(
+        html`Indiquez d'abord les lots équipés d'un compteur individuel, dans <a href="#lots">Lots et tantièmes</a>,
+          colonne « Compteur d'eau ».`,
+      ) +
+      archives +
+      compteurs(E);
     return brancherCompteurs(E);
   }
   const tableEcritures = (L, date) =>
@@ -288,6 +294,10 @@ export async function pageEau() {
       $("[data-conso]", l).textContent = v === "" ? "" : nb(v);
       $("[data-part]", l).textContent = "";
     }
+    const manque = E.releves.map(r => r.lot).filter(l => !$(`[name="n${l}"]`).value.trim());
+    $("#manque").textContent = manque.length
+      ? `Il manque encore le relevé ${manque.length > 1 ? "des lots" : "du lot"} ${manque.join(", ")}.`
+      : "";
     $("#tot-m3").textContent = nb(Math.round(t * 1000) / 1000);
     $("#tot-eur").textContent = "";
     let d;
@@ -354,6 +364,25 @@ export async function pageEau() {
     clearTimeout(attente);
     attente = setTimeout(calculer, 250);
   });
+  // Chaque index est gardé dès qu'il est tapé. Les consommations se valident quand tous sont là.
+  if (!fige)
+    f.addEventListener("change", async x => {
+      const lot = x.target.name?.match(/^[an](\d+)$/)?.[1];
+      if (!lot) return;
+      try {
+        const v = k => f.elements[k + lot].value.trim();
+        if (!v("a")) return;
+        await envoyer("index_eau", {
+          annee: a,
+          lot: Number(lot),
+          ancien: nombre(v("a")),
+          nouveau: v("n") ? nombre(v("n")) : null,
+        });
+        dire(`Index du lot ${lot} enregistré.`);
+      } catch (e) {
+        dire(e.message, true);
+      }
+    });
   if (fige)
     [...f.elements].forEach(x => {
       x.disabled = true;
@@ -413,9 +442,17 @@ export async function pageEau() {
       <div class="actions"><button id="passer-eau">Valider les écritures</button></div>`;
     sur("#passer-eau", "click", async () => {
       const x = await envoyer("eau_ecritures", {annee: a});
-      await rester(`Écritures validées : ${eur(x.total)} € d'eau répartis selon les compteurs.`);
+      const texte = `Écritures validées : ${eur(x.total)} € d'eau répartis selon les compteurs.`;
+      try {
+        const r = await envoyer("eau_pdf", {annee: a});
+        await rester(`${texte} PDF créé : ${r.fichier}.`);
+      } catch (e) {
+        await rester(texte);
+        dire(`Le PDF n'a pas pu être créé : ${e.message}`, true);
+      }
     });
   });
+  sur("#pdf-eau", "click", () => enregistrerIci("eau_pdf", {annee: a}, "PDF créé."));
   sur("#annuler-eau", "click", async () => {
     if (confirm("Annuler les écritures de l'eau ? Les index et le calcul sont gardés.")) {
       await enregistrerIci("eau_annuler", {annee: a}, "Écritures annulées. Les consommations sont gardées.");
@@ -424,9 +461,6 @@ export async function pageEau() {
 }
 
 function brancherCompteurs(E) {
-  sur("#cpt", "submit", async f => {
-    await enregistrer("activer_eau", {lots: new FormData(f).getAll("lot").map(Number)}, "Compteurs enregistrés.");
-  });
   sur("#abo", "submit", async f => {
     await enregistrer(
       "parametres",

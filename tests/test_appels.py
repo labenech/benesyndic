@@ -269,7 +269,7 @@ class TestAppels(Copropriete):
             (lot["titre"], [x[0][0] for x in lot["pieces"].values()]),
             (
                 "Relance du 01/05/2030",
-                ["Rappel_de_règlement_du_01_05_2030_1.pdf", "Mise_en_demeure_de_payer_du_01_05_2030_2.pdf"],
+                ["rappeldereglement_2030-05-01_1.pdf", "miseendemeuredepayer_2030-05-01_2.pdf"],
             ),
         )
         # La clôture annule les appels puis inscrit les charges : ce n'est pas un règlement.

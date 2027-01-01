@@ -81,6 +81,7 @@ COMPTES_ANNUELS = [
 # et, si elles diffèrent de l'habitude (un fichier par copropriétaire, nommé d'après le titre) :
 #   autres             : autres titres du même envoi, pour savoir ce qui est déjà parti ;
 #   nom                : nom du dossier et des fichiers ;
+#   tous, anciens      : nom du fichier complet, et noms des fichiers de chacun avant la version 2.2.10 ;
 #   pieces             : {copropriétaire: [(fichier, document, paramètres)]} ;
 #   ensemble           : paramètres du fichier qui contient tous les courriers.
 
@@ -138,7 +139,9 @@ def _lot_relance(db, d):
         autres=[f"{x} du {jour}" for x in ("Relance", *m.NIVEAUX.values(), "Relance 1", "Relance 2", "Relance 3")],
         nom=courriers.nom_fichier(f"Relances du {jour}"),  # toutes les relances d'un jour sont ensemble
         # Chaque fichier porte le niveau de son copropriétaire.
-        pieces={n: [(courriers.fichier_relance(date, n, niveaux[n]), "relance", q | dict(copro=n))] for n in nums},
+        pieces={n: [(courriers.fichiers_relance(date, n, niveaux[n])[0], "relance", q | dict(copro=n))] for n in nums},
+        anciens={n: courriers.fichiers_relance(date, n, niveaux[n])[1] for n in nums},
+        tous=f"{courriers.nom_operation(f'Relances du {jour}')}.pdf",
         ensemble=q | dict(niveaux=ecrire(notees or niveaux)),
     )
 
@@ -229,9 +232,11 @@ def lot_de_documents(db, d):
     x = LOTS[genre](db, d)
     nom = x.get("nom") or courriers.nom_fichier(x["titre"])
     pieces = x.get("pieces")
+    # Les courriers d'une opération portent son nom ; les autres documents gardent celui de leur titre.
+    debut = courriers.nom_operation(x["titre"]) if genre in courriers.GENRES else nom
     if pieces is None:
-        pieces = {n: [(f"{nom}_{n}.pdf", genre, x["q"] | dict(copro=n))] for n in x["nums"]}
-    return dict(
+        pieces = {n: [(f"{debut}_{n}.pdf", genre, x["q"] | dict(copro=n))] for n in x["nums"]}
+    lot = dict(
         genre=genre,
         titre=x["titre"],
         titres=[x["titre"], *x.get("autres", [])],
@@ -240,7 +245,10 @@ def lot_de_documents(db, d):
         nums=x["nums"],
         pieces=pieces,
         ensemble=(genre, x.get("ensemble", x["q"])),
+        tous=x.get("tous", f"{debut}.pdf"),
+        anciens=x.get("anciens") or {n: f"{nom}_{n}.pdf" for n in x["nums"]},
     )
+    return courriers.garder_noms(db, d, lot) if genre in courriers.GENRES else lot
 
 
 def deja_envoyes(db, titres):

@@ -350,6 +350,15 @@ Index des compteurs d'eau de chaque lot.
 | `annee`, `lot` | clé, → `lot` |
 | `ancien`, `nouveau` | index du compteur, en m³ |
 
+### `index_eau`
+
+Index tapés au fur et à mesure, tant que les consommations de l'année ne sont pas validées. Ils passent alors dans `releve_eau`.
+
+| Colonne | Contenu |
+| --- | --- |
+| `annee`, `lot` | clé, → `lot` |
+| `ancien`, `nouveau` | index du compteur, en m³. `nouveau` est vide s'il manque encore |
+
 ### `facture_eau`
 
 Précisions facultatives sur les factures d'eau.
@@ -666,7 +675,7 @@ Historique des écritures modifiées et des changements faits dans « Utilitaire
 | Emplacement | Contenu |
 | --- | --- |
 | `donnees/coproprietes/1/factures/<année>` | factures PDF |
-| `donnees/coproprietes/1/documents` | PDF des courriers, par année puis par opération : un par copropriétaire et `Tous les courriers.pdf`. Ils sont renvoyés tels quels. Le dossier d'une opération annulée est gardé, avec `_annulé_` et la date dans son nom. Les dossiers de passation sont dans `Passation` |
+| `donnees/coproprietes/1/documents` | PDF des courriers, par année puis par opération : un par copropriétaire et un complet, nommés d'après l'opération (`appeldefonds_2026-2_20001.pdf` et `appeldefonds_2026-2.pdf`). Avant la version 2.2.10, le fichier complet s'appelait `Tous les courriers.pdf`. La répartition de l'eau est dans le dossier de l'année (`repartitiondeleau_2026.pdf`). Ils sont renvoyés tels quels. Le dossier d'une opération annulée est gardé, avec `_annulé_` et la date dans son nom. Les dossiers de passation sont dans `Passation` |
 | `donnees/coproprietes/1/sauvegardes` | copies de la base, faites au démarrage, avant les opérations importantes et avant chaque changement dans « Utilitaires ». Les 60 dernières de chaque sorte sont gardées pour le démarrage et les utilitaires, toutes pour les autres. Elles ne contiennent pas les PDF |
 | `donnees/configuration.json` | réglages du logiciel, communs à toutes les copropriétés |
 

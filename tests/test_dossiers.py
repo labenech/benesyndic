@@ -36,8 +36,8 @@ class TestDossiers(Copropriete):
                 m.noter_relance(db, "2030-03-01", {"1": 1, "2": 3})
                 d = dict(genre="relance", date="2030-03-01", niveaux={"2": 3})
                 courriers.creer(db, d, catalogue.lot_de_documents(db, d), catalogue.document, imprimer)
-                original = courriers.original(db, d, courriers.fichier_relance("2030-03-01", "2", 3))
-                self.assertIsNone(courriers.original(db, d, courriers.fichier_relance("2030-03-01", "1", 1)))
+                original = courriers.original(db, d, *courriers.fichiers_relance("2030-03-01", "2", 3))
+                self.assertIsNone(courriers.original(db, d, *courriers.fichiers_relance("2030-03-01", "1", 1)))
                 pathlib.Path(original).write_text("ORIGINAL %%EOF", encoding="utf-8")
                 ranger = lambda: extranet.ranger(db, catalogue.document, imprimer, 99)
                 ranger()
@@ -47,8 +47,8 @@ class TestDossiers(Copropriete):
                 }
                 fichiers = prives()
                 un_, deux = sorted(fichiers)
-                self.assertRegex(un_, "^2 Dossiers privés/1 .*/2030/2030-03-01 Rappel de règlement.pdf$")
-                self.assertRegex(deux, "^2 Dossiers privés/2 .*/2030/2030-03-01 Mise en demeure de payer.pdf$")
+                self.assertRegex(un_, "^2 Dossiers privés/1 .*/2030/rappeldereglement_2030-03-01_1.pdf$")
+                self.assertRegex(deux, "^2 Dossiers privés/2 .*/2030/miseendemeuredepayer_2030-03-01_2.pdf$")
                 self.assertEqual(fichiers[deux], "ORIGINAL %%EOF")
                 # Un règlement daté d'avant, ou l'original perdu : ce qui est en ligne ne bouge pas.
                 for n in ("1", "2"):
@@ -64,7 +64,7 @@ class TestDossiers(Copropriete):
                 # La répartition arrive d'office après la clôture, le courrier d'origine d'abord, et part si elle est annulée.
                 parts = lambda: {
                     f.parent.parent.name[0]: f.read_text(encoding="utf-8")
-                    for f in pathlib.Path(racine).rglob("2030/Répartition des charges 2030.pdf")
+                    for f in pathlib.Path(racine).rglob("2030/repartitiondescharges_2030_*.pdf")
                 }
                 ranger()
                 self.assertEqual(parts(), {})
@@ -79,7 +79,7 @@ class TestDossiers(Copropriete):
                     self.assertEqual({x for x in noms if noms[x] in html}, {n})
                 d = dict(genre="repartition", annee="2030")
                 courriers.creer(db, d, catalogue.lot_de_documents(db, d), catalogue.document, imprimer)
-                envoye = courriers.original(db, d, "Répartition_des_charges_2030_2.pdf")
+                envoye = courriers.original(db, d, "repartitiondescharges_2030_2.pdf")
                 pathlib.Path(envoye).write_text("ENVOYÉ %%EOF", encoding="utf-8")
                 ranger()
                 self.assertEqual(parts()["2"], "ENVOYÉ %%EOF")
@@ -136,8 +136,7 @@ class TestDossiers(Copropriete):
                 ranger()
                 commun, prive = extranet.COMMUN, extranet.PRIVE
                 appels = {
-                    f"{prive}/{n}/2030/2030-01-01 Appel 1-2.pdf"
-                    for n in ("1 ALPHA Anne", "2 BRAVO Bob", "3 CHARLIE- Cléa")
+                    f"{prive}/{n}/2030/appel1-2_{n[0]}.pdf" for n in ("1 ALPHA Anne", "2 BRAVO Bob", "3 CHARLIE- Cléa")
                 }
                 self.assertEqual(
                     fichiers(),
@@ -153,6 +152,12 @@ class TestDossiers(Copropriete):
                     self.assertEqual(len(presents), 1)
                     self.assertIn(presents.pop(), a)
                 self.assertNotIn("Réalisé", lire(f"{commun}/2030/Budget 2030.pdf"))
+                # Un fichier partagé sous l'ancien nom le garde.
+                vieux = f"{prive}/2 BRAVO Bob/2030/2030-01-01 Appel 1-2.pdf"
+                os.rename(os.path.join(racine, prive, "2 BRAVO Bob/2030/appel1-2_2.pdf"), os.path.join(racine, vieux))
+                db.execute("UPDATE extranet SET chemin=? WHERE cle LIKE 'appel:2:%'", (vieux,))
+                ranger()
+                self.assertEqual({f for f in fichiers() if "BRAVO" in f}, {vieux})
                 # Rien à refaire le lendemain ; un fichier déposé à la main n'est ni remplacé ni supprimé.
                 outils.horloge = lambda: "2030-06-16"
                 etats = lambda: {d["cle"]: d["etat"] for d in extranet.etat(db, catalogue.document)["docs"]}
@@ -227,7 +232,7 @@ class TestDossiers(Copropriete):
                         for f in fichiers()
                         if f.startswith(prive) and f[len(prive) + 1] in "14"
                     },
-                    {"1 ALPHA Anne2030-01-01 Appel 1-2.pdf", "4 DELTA Dan2030-07-01 Appel 2-2.pdf"},
+                    {"1 ALPHA Anneappel1-2_1.pdf", "4 DELTA Danappel2-2_4.pdf"},
                 )
                 p = {x["cle"]: x for x in extranet.etat(db, catalogue.document)["partages"]}
                 self.assertEqual(
@@ -242,6 +247,8 @@ class TestDossiers(Copropriete):
         self.assertEqual(passation.echeances("2030-12-31"), {1: "2031-01-15", 2: "2031-01-31", 3: "2031-03-31"})
         self.assertEqual(passation.echeances("2031-01-31")[2], "2031-02-28")
         db, imprimer = self._exemple()
+        annee = m.aujourdhui()[:4]  # l'exemple couvre l'année en cours : on se place à la fin de celle-ci
+        outils.horloge = lambda: f"{annee}-12-01"
         fin = m.aujourdhui()
         photo = lambda: [
             db.execute(f'SELECT * FROM "{t}"').fetchall()

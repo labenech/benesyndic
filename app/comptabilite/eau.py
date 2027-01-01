@@ -162,6 +162,53 @@ def calculer_eau(db, ex, releves, choix):
     )
 
 
+def lots_compteurs(db):
+    """Lots déclarés avec un compteur d'eau individuel."""
+    return [r["lot"] for r in lignes(db, "SELECT lot FROM tantieme WHERE cle=? ORDER BY lot", CLE_EAU)]
+
+
+def noter_index(db, annee, lot, ancien, nouveau):
+    """Garde un index dès qu'il est tapé, même si les autres ou la facture manquent. nouveau : None s'il manque encore."""
+    ex = db.execute("SELECT * FROM exercice WHERE annee=?", (annee,)).fetchone()
+    if not ex:
+        raise Erreur("Exercice inconnu.")
+    exiger_ouvert(db, ex["fin"])
+    if eau_validee(db, ex):
+        raise Erreur("Les écritures de l'eau sont déjà validées : annulez-les d'abord.")
+    if lot not in lots_compteurs(db) and lot not in releves_eau(db, annee):
+        raise Erreur("Ce lot n'a pas de compteur d'eau individuel.")
+    db.execute("INSERT OR REPLACE INTO index_eau VALUES(?,?,?,?)", (annee, lot, ancien, nouveau))
+
+
+def index_eau(db, annee):
+    """État des relevés : index validés, remplacés par ceux qui ont été tapés depuis, lots sans relevé, et « valide » si tout est validé."""
+    valides, lots = releves_eau(db, annee), lots_compteurs(db)
+    notes = {r["lot"]: r for r in lignes(db, "SELECT lot, ancien, nouveau FROM index_eau WHERE annee=?", annee)}
+    index = {k: v for k, v in (valides | notes).items() if not lots or k in lots}
+    return dict(
+        index=index,
+        manquants=[l for l in lots or valides if index.get(l, {}).get("nouveau") is None],
+        valide=bool(valides) and not notes and (not lots or set(lots) == set(valides)),
+    )
+
+
+def manque_eau(db, ex):
+    """Ce qu'il reste à faire pour répartir l'eau selon les compteurs, ou rien. Pour le rappel de fin d'exercice."""
+    if gestion_eau(db) != "compteurs" or eau_validee(db, ex):
+        return ""
+    if not lots_compteurs(db) and not releves_eau(db, ex["annee"]):
+        return "indiquez les lots équipés d'un compteur dans « Lots et tantièmes »"
+    e, facture = index_eau(db, ex["annee"]), any(v > 0 for v in factures_eau(db, ex).values())
+    n, suite = len(e["manquants"]), [] if facture else ["la facture d'eau n'est pas enregistrée"]
+    if not e["index"] or n and n == len(lots_compteurs(db)):
+        suite.append("aucun compteur n'est relevé")
+    elif n:
+        suite.append(f"il manque le relevé {'des lots' if n > 1 else 'du lot'} {', '.join(map(str, e['manquants']))}")
+    elif facture:
+        suite.append("validez les écritures" if e["valide"] else "validez les consommations, puis les écritures")
+    return " et ".join(suite)
+
+
 def enregistrer_eau(db, annee, releves, choix=None):
     """Valide les index et le mode de calcul. Aucune écriture n'est passée."""
     ex = db.execute("SELECT * FROM exercice WHERE annee=?", (annee,)).fetchone()
@@ -172,6 +219,7 @@ def enregistrer_eau(db, annee, releves, choix=None):
         raise Erreur("Les écritures de l'eau sont déjà validées : annulez-les d'abord.")
     c = calculer_eau(db, ex, releves, choix or {})
     db.execute("DELETE FROM releve_eau WHERE annee=?", (annee,))
+    db.execute("DELETE FROM index_eau WHERE annee=?", (annee,))
     db.executemany(
         "INSERT INTO releve_eau VALUES(?,?,?,?)", [(annee, r["lot"], r["ancien"], r["nouveau"]) for r in releves]
     )
@@ -209,7 +257,7 @@ def choix_eau(db, annee):
 def ecritures_eau(db, ex):
     """Écritures qui passeront l'eau des compteurs de la clé des factures à celle des consommations, et leur calcul."""
     releves, choix = releves_eau(db, ex["annee"]), choix_eau(db, ex["annee"])
-    if not releves or not choix:
+    if not releves or not choix or un(db, "SELECT 1 FROM index_eau WHERE annee=?", ex["annee"]):
         raise Erreur("Validez d'abord les consommations.")
     c, compte_eau, individuel, lib = (
         calculer_eau(db, ex, list(releves.values()), choix),

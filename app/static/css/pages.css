@@ -116,6 +116,21 @@ fieldset.choix-gestion {
   width: 58px;
 }
 
+.lots td [data-eau] {
+  display: block;
+  width: 17px;
+  height: 17px;
+  min-height: 0;
+  margin: 0 auto;
+  padding: 0;
+}
+
+.lots th.eau {
+  width: 62px;
+  text-align: center;
+  white-space: normal;
+}
+
 .lots .groupe {
   text-align: center;
   background: var(--principal-clair);

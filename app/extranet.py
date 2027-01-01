@@ -8,6 +8,7 @@ ne supprime que les fichiers qu'elle a créés (table extranet) ; ceux que l'uti
 s'il clique sur « Remplacer ».
 """
 
+import collections
 import datetime
 import hashlib
 import json
@@ -238,7 +239,8 @@ def plan(db, racine, depuis):
         copros[c["numero"]] = c | dict(dossier=nom)
         if probleme:
             problemes.append(probleme)
-    pris = {}
+    poses = {r["cle"]: r["chemin"].rsplit("/", 1)[-1] for r in lignes(db, "SELECT cle, chemin FROM extranet")}
+    pris, noms = {}, collections.defaultdict(set)
     for l in lignes(
         db,
         """SELECT DISTINCT a.*, l.coproprietaire, x.annee FROM appel a JOIN appel_ligne l ON l.appel=a.id
@@ -252,17 +254,21 @@ def plan(db, racine, depuis):
         while nom.lower() in vus:
             nom += " bis"
         vus.add(nom.lower())
-        cle, fichier = f"appel:{c['numero']}:{nom}", (
-            nom if titre == l["libelle"] else nom_sur(f"{l['date']} {titre}") + " bis" * nom.count(" bis")
-        )
-        depose = un(db, "SELECT chemin FROM extranet WHERE cle=?", cle)
-        if depose:  # un fichier déjà partagé garde son nom
-            fichier = depose.rsplit("/", 1)[-1].removesuffix(".pdf")
+        cle, debut = f"appel:{c['numero']}:{nom}", courriers.nom_operation(titre)
+        fichier = poses.get(cle)  # un fichier déjà partagé garde son nom
+        if not fichier:
+            voisins = {v.lower() for k, v in poses.items() if k.startswith(f"appel:{c['numero']}:")} | noms[
+                (c["numero"], a)
+            ]
+            while f"{debut}_{c['numero']}.pdf" in voisins:
+                debut += "_bis"
+            fichier = f"{debut}_{c['numero']}.pdf"
+        noms[(c["numero"], a)].add(fichier.lower())
         ajouter(
             cle,
             c["nom_complet"],
             f"{titre}, {documents.fr(l['date'])}",
-            f"{PRIVE}/{c['dossier']}/{a}/{fichier}.pdf",
+            f"{PRIVE}/{c['dossier']}/{a}/{fichier}",
             doc="appel",
             q=dict(id=str(l["id"]), copro=c["numero"], copie="1"),
             prive=c["numero"],
@@ -275,18 +281,17 @@ def plan(db, racine, depuis):
         a, n, c = r["annee"], r["coproprietaire"], copros.get(r["coproprietaire"])
         if a < depuis or not c or not c["dossier"]:
             continue
-        titre = m.NIVEAUX[r["niveau"]]
+        titre, cle = m.NIVEAUX[r["niveau"]], f"relance:{n}:{r['date']}:{r['niveau']}"
+        fichiers = courriers.fichiers_relance(r["date"], n, r["niveau"])
         ajouter(
-            f"relance:{n}:{r['date']}:{r['niveau']}",
+            cle,
             c["nom_complet"],
             f"{titre}, {documents.fr(r['date'])}",
-            f"{PRIVE}/{c['dossier']}/{a}/{r['date']} {titre}.pdf",
+            f"{PRIVE}/{c['dossier']}/{a}/{poses.get(cle, fichiers[0])}",
             doc="relance",
             q=dict(date=r["date"], niveaux=f"{n}:{r['niveau']}", copro=n),
             prive=n,
-            source=courriers.original(
-                db, dict(genre="relance", date=r["date"]), courriers.fichier_relance(r["date"], n, r["niveau"])
-            ),
+            source=courriers.original(db, dict(genre="relance", date=r["date"]), *fichiers),
         )
     # Seulement les exercices clôturés ici : l'application n'a pas le détail de ceux qui viennent d'un autre logiciel.
     for r in lignes(
@@ -298,16 +303,19 @@ def plan(db, racine, depuis):
         if a < depuis or not c or not c["dossier"]:
             continue
         titre, q = f"Répartition des charges {a}", dict(annee=str(a), copro=n)
+        fichier = f"{courriers.nom_operation(titre)}_{n}.pdf"
         ajouter(
             f"repartition:{n}:{a}",
             c["nom_complet"],
             titre,
-            f"{PRIVE}/{c['dossier']}/{a}/{titre}.pdf",
+            f"{PRIVE}/{c['dossier']}/{a}/{fichier}",
             fixe=True,
             doc="repartition",
             q=q,
             prive=n,
-            source=courriers.original(db, q | dict(genre="repartition"), f"{courriers.nom_fichier(titre)}_{n}.pdf"),
+            source=courriers.original(
+                db, q | dict(genre="repartition"), fichier, f"{courriers.nom_fichier(titre)}_{n}.pdf"
+            ),
         )
     return docs, copros, problemes
 

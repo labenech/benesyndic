@@ -9,6 +9,7 @@ import assemblee
 import base
 import configuration
 import courriel
+import courriers
 import documents
 import documents_ag
 import etat_date
@@ -74,6 +75,7 @@ def _etat_exercice(db, ex):
     )
     return dict(
         exercice=dict(ex),
+        manque_eau=m.manque_eau(db, ex) if ex["fin"] < m.aujourdhui() else "",
         exercices=lignes(db, "SELECT * FROM exercice ORDER BY annee DESC"),
         situation=m.date_situation(db),
         calendriers=_calendriers(db),
@@ -448,7 +450,8 @@ def api_eau(db, q):
     if not ex:
         raise Erreur("Exercice inconnu.")
     saisis, factures_eau, faites = m.releves_eau(db, a), m.details_factures_eau(db, ex), m.eau_validee(db, ex)
-    choix = m.choix_eau(db, a)
+    e, fige, choix = m.index_eau(db, a), faites or bool(ex["cloture_le"]), m.choix_eau(db, a)
+    fige = fige or not m.lots_compteurs(db) and bool(saisis)
     if not choix and faites:  # exercice réparti avant que l'application ne propose plusieurs modes de calcul
         abonnement = m.abonnement_eau(db, a)
         choix = dict(mode="tout", montant=None, m3=None, commun=None, abonnement=abonnement, communs={})
@@ -459,8 +462,9 @@ def api_eau(db, q):
         a,
     )
     return dict(
-        releves=list(saisis.values()) or _anciens_index(db, a),
-        valide=bool(saisis),
+        releves=list(saisis.values()) if fige else [r | e["index"].get(r["lot"], {}) for r in _anciens_index(db, a)],
+        valide=bool(saisis) if fige else e["valide"],
+        pdf=bool(courriers.pdf_eau(a)),
         faites=faites,
         ouvert=not ex["cloture_le"],
         separe=m.abonnement_separe(db),
@@ -496,8 +500,7 @@ def _anciens_index(db, annee):
     avant = {r["lot"]: r["nouveau"] for r in lignes(db, "SELECT * FROM releve_eau WHERE annee=?", annee - 1)}
     p = documents.params(db)
     return [
-        dict(lot=r["lot"], ancien=avant.get(r["lot"], float(p.get(f"index_eau_{r['lot']}", 0))), nouveau=None)
-        for r in lignes(db, "SELECT lot FROM tantieme WHERE cle=? ORDER BY lot", m.CLE_EAU)
+        dict(lot=l, ancien=avant.get(l, float(p.get(f"index_eau_{l}", 0))), nouveau=None) for l in m.lots_compteurs(db)
     ]
 
 

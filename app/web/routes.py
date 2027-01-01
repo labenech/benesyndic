@@ -5,6 +5,7 @@ Un enregistrement s'écrit « def post_nom(db, d) » dans l'un des modules ci-de
 dans une transaction annulée à la moindre erreur.
 """
 
+import courriers
 import passation
 import secours
 from web import assemblees, banque, budgets, coproprietes, envois, exercices, fiches, lectures, reglages, saisies
@@ -34,6 +35,7 @@ DIRECT = dict(
     preparer_envoi=envois.preparer_envoi,
     envoyer=envois.envoyer_mail,
     essai_mail=envois.essai_mail,
+    eau_pdf=envois.par_etapes(courriers.creer_eau),
     extranet_ranger=envois.ranger_extranet,
     passation_creer=envois.par_etapes(passation.creer),
     secours_copier=envois.par_etapes(secours.avancer),

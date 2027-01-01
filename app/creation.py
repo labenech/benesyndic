@@ -119,6 +119,7 @@ def activer_eau(db, lots):
     db.execute(
         "DELETE FROM tantieme WHERE cle=? AND lot NOT IN (SELECT value FROM json_each(?))", (m.CLE_EAU, str(list(lots)))
     )
+    db.execute("DELETE FROM index_eau WHERE lot NOT IN (SELECT value FROM json_each(?))", (str(list(lots)),))
     for n in lots:
         db.execute("INSERT OR IGNORE INTO tantieme VALUES(?,?,1)", (n, m.CLE_EAU))
     # La page reste visible même si la liste est vidée.

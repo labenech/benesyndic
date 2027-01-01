@@ -342,6 +342,8 @@ ALTER TABLE approbation ADD COLUMN sans_transfert INTEGER NOT NULL DEFAULT 0;"""
     "ALTER TABLE coproprietaire ADD COLUMN occupation TEXT NOT NULL DEFAULT '';",
     # Avance de trésorerie remboursée au vendeur par le syndicat, qui la réclame à l'acquéreur.
     "CREATE TABLE avance_vente(ecriture INTEGER PRIMARY KEY REFERENCES ecriture(id) ON DELETE CASCADE, mutation INTEGER NOT NULL REFERENCES mutation(id));",
+    # Index d'eau tapés au fur et à mesure, avant la validation des consommations.
+    "CREATE TABLE index_eau(annee INTEGER, lot INTEGER REFERENCES lot(numero), ancien REAL, nouveau REAL, PRIMARY KEY(annee, lot));",
 ]
 
 

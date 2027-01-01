@@ -87,7 +87,8 @@ export function pageAccueil() {
     fini
       ? message(
           html`L'exercice ${S.exercice.annee} est terminé. Saisissez les dernières factures, puis faites la
-            <a href="#cloture">répartition</a>.`,
+            <a href="#cloture">répartition</a
+            >.${S.manque_eau ? html`<br /><b>Il manque la répartition de l'eau</b> : ${h(S.manque_eau)}. Faites-la avant la répartition des charges, dans <a href="#eau">Relevés d'eau</a>.` : ""}`,
         )
       : "",
     S.ancien_lanceur
