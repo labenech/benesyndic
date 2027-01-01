@@ -119,6 +119,8 @@ class Requete(BaseHTTPRequestHandler):
                 return self.repondre(200, document(db, chemin[5:], q), HTML)
             if chemin == "/courrier.pdf":
                 return self.courrier(db, q)
+            if chemin == "/eau.pdf":
+                return self.original(courriers.pdf_eau(int(q["annee"])))
             if chemin.startswith("/facture/"):
                 return self.repondre(200, factures.ouvrir(db, chemin[9:]), "application/pdf")
             if chemin == "/document-general":
@@ -159,16 +161,20 @@ class Requete(BaseHTTPRequestHandler):
         lot = lot_de_documents(db, d)
         if q.get("copro") and q["copro"] not in lot["nums"]:
             raise Erreur("Ce copropriétaire n'est pas concerné par ce document.")
-        nom = lot["pieces"][q["copro"]][0][0] if q.get("copro") else courriers.TOUS
+        nom = lot["pieces"][q["copro"]][0][0] if q.get("copro") else lot["tous"]
         chemin = os.path.join(courriers.etat(db, d, lot)["dossier"], nom)
-        if not courriers.complet(chemin):
+        self.original(chemin if courriers.complet(chemin) else None)
+
+    def original(self, chemin):
+        """Un PDF gardé sur ce PC."""
+        if not chemin:
             raise Erreur("Ce fichier n'existe plus : fermez cette page, puis créez-le à nouveau.")
         with open(chemin, "rb") as f:
             return self.repondre(
                 200,
                 f.read(),
                 "application/pdf",
-                Content_Disposition=f"inline; filename*=UTF-8''{urllib.parse.quote(nom)}",
+                Content_Disposition=f"inline; filename*=UTF-8''{urllib.parse.quote(os.path.basename(chemin))}",
             )
 
     def document_general(self, db, chemin):

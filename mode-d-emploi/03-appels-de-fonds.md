@@ -32,6 +32,15 @@ Chaque part est arrondie au centime. D'un trimestre à l'autre, un appel peut do
 
 ![Le courrier reçu par un copropriétaire](images/courrier-appel-1.png)
 
+Les PDF portent le nom de l'opération. Pour le deuxième appel sur budget de 2026 :
+
+| Fichier | Contenu |
+|---|---|
+| `appeldefondssurbudget_2026-2.pdf` | Les courriers de tous les copropriétaires |
+| `appeldefondssurbudget_2026-2_20001.pdf` | Le courrier du copropriétaire n° 20001, celui qui part par mail et va dans son dossier privé |
+
+Les relances et les répartitions de charges suivent la même règle. Les PDF créés avant la version 2.2.10 gardent leur ancien nom.
+
 ## 3.4 La fenêtre d'envoi par mail
 
 La même fenêtre sert pour les appels, les relances et les comptes de fin d'année.
@@ -42,6 +51,8 @@ La même fenêtre sert pour les appels, les relances et les comptes de fin d'ann
 2. Vérifiez la liste. Un copropriétaire sans adresse mail doit recevoir un courrier papier.
 3. En envoi direct, faites d'abord un essai vers votre propre adresse, puis cliquez sur **Envoyer**.
 4. Avec Thunderbird, cliquez sur **Ouvrir dans Thunderbird**. Les messages s'ouvrent par dix. Envoyez-les, puis revenez dans BénéSyndic et cliquez sur le bouton qui note ces messages comme envoyés. Sans ce clic, l'application ne sait pas qu'ils sont partis.
+
+En envoi direct, deux cases permettent de demander un **accusé de lecture** et un **accusé de distribution**. Les réponses arrivent dans votre boîte mail. L'absence de réponse ne prouve rien : le destinataire peut refuser l'accusé de lecture, et certains serveurs n'envoient pas l'accusé de distribution. Avec Thunderbird, demandez-les dans le menu **Options** de chaque message ouvert.
 
 La page **Mails envoyés**, dans le groupe **Copropriété**, garde la trace des envois.
 

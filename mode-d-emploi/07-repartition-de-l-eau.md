@@ -7,8 +7,8 @@ Page **Relevés d'eau**, groupe **Exercice**.
 ## 7.1 Déclarer les compteurs, une seule fois
 
 1. Si la page **Relevés d'eau** n'est pas dans le menu, ouvrez **Paramètres**, puis **Clés de répartition**. Dans **Gestion de l'eau**, choisissez **Compteurs individuels** et cliquez sur **Enregistrer**.
-2. Dans **Lots équipés d'un compteur individuel**, cochez les lots concernés, puis cliquez sur **Enregistrer les compteurs**.
-3. Dans **Répartition de l'abonnement d'eau**, choisissez la méthode, puis cliquez sur **Enregistrer la méthode**. **Tout selon la consommation** fond l'abonnement dans le prix du m³. **Abonnement aux tantièmes, le reste selon la consommation** partage la part fixe entre tous les lots de la clé. Suivez votre règlement ou la décision de l'assemblée.
+2. Page **Lots et tantièmes**, cochez **Compteur d'eau** pour chaque lot équipé.
+3. Page **Relevés d'eau**, dans **Répartition de l'abonnement d'eau**, choisissez la méthode, puis cliquez sur **Enregistrer la méthode**. **Tout selon la consommation** fond l'abonnement dans le prix du m³. **Abonnement aux tantièmes, le reste selon la consommation** partage la part fixe entre tous les lots de la clé. Suivez votre règlement ou la décision de l'assemblée.
 
 ![Le choix du mode de gestion de l'eau](images/gestion-eau.png)
 
@@ -25,11 +25,11 @@ La page reprend les factures d'eau déjà saisies. Complétez les m³ facturés 
 ## 7.3 Saisir les index
 
 1. Relevez les compteurs, si possible le même jour pour tous et en fin d'exercice.
-2. Saisissez l'ancien et le nouvel index de chaque lot. L'application calcule la consommation.
+2. Saisissez l'ancien et le nouvel index de chaque lot. L'application calcule la consommation. Chaque index est enregistré dès qu'il est tapé : vous pouvez compléter au fur et à mesure que les relevés arrivent. La page indique les lots qui manquent.
 3. Choisissez ce qu'on fait de la différence entre les m³ facturés et la somme des compteurs :
    - **Tout répartir selon les compteurs** : chacun paie aussi une part de l'écart, selon sa consommation.
    - **Laisser une part sur la clé commune** : l'écart est payé selon les tantièmes. C'est utile s'il y a un robinet commun.
-4. Cliquez sur **Valider les consommations**.
+4. Quand tous les index sont là, cliquez sur **Valider les consommations**. La facture d'eau doit être saisie.
 
 ![La saisie des index](images/eau-compteurs.png)
 
@@ -41,13 +41,15 @@ Un écart de quelques pour cent est normal. S'il est important, cherchez une fui
 
 1. Cliquez sur **Afficher les écritures** et relisez les parts.
 2. Cliquez sur **Valider les écritures**.
-3. **Imprimer la répartition** produit le justificatif à remettre aux copropriétaires.
+3. Le PDF de la répartition est créé et gardé sur votre ordinateur, par exemple `repartitiondeleau_2026.pdf`. **Ouvrir le PDF de la répartition** l'affiche. Il montre la consommation de tous les lots : il n'est pas publié sur l'extranet.
 
 ![Les écritures de répartition](images/eau-ecritures.png)
 
 Valider ne demande pas d'argent aux copropriétaires. Leur part d'eau est prise en compte à la clôture, face aux provisions qu'ils ont versées.
 
-Si un index était faux, cliquez sur **Annuler les écritures**, corrigez, puis validez de nouveau. C'est possible jusqu'à la clôture.
+Si un index était faux, cliquez sur **Annuler les écritures**, corrigez, puis validez de nouveau. L'ancien PDF est mis de côté. C'est possible jusqu'à la clôture.
+
+Quand l'exercice est terminé, le tableau de bord signale ce qui manque pour répartir l'eau. Faites-le avant la répartition des charges.
 
 ## 7.5 Changer de mode
 

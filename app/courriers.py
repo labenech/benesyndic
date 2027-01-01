@@ -7,6 +7,8 @@ La table « courriers » retient le dossier de chaque opération et la date où 
 import csv
 import datetime
 import os
+import re
+import unicodedata
 
 import base
 import metier as m
@@ -17,7 +19,7 @@ GENRES = {
     "repartition": "annee",
     "relance": "relance",
 }  # genre de l'envoi -> colonne de la table « courriers »
-TOUS = "Tous les courriers.pdf"
+TOUS = "Tous les courriers.pdf"  # nom du fichier complet avant la version 2.2.10
 PAR_ETAPE = 8  # PDF créés à chaque requête : la page affiche l'avancement entre deux
 
 
@@ -47,6 +49,76 @@ def validee_le(db, d):
             or ""
         )
     return v if un(db, "SELECT 1 FROM relance WHERE date=?", v) else ""
+
+
+def nom_fichier(texte):
+    """Remplace ce qu'un nom de fichier ne peut pas contenir."""
+    return re.sub(r"[^\w-]+", "_", texte).strip("_")
+
+
+def nom_operation(titre):
+    """Début du nom des PDF d'une opération : « Appel de fonds sur budget 2026-2 » donne « appeldefondssurbudget_2026-2 »."""
+    t = re.sub(r"\b(\d\d)/(\d\d)/(\d{4})\b", r"\3-\2-\1", titre)
+    t = "".join(c for c in unicodedata.normalize("NFKD", t) if not unicodedata.combining(c)).lower()
+    reperes = re.compile(r"(?<![\w-])(?:du )?(\d{4}(?:-\d+)*)(?![\w-])")
+    mots = re.sub(r"[^a-z0-9]+", "-", re.sub(r"[\s'’()]+", "", reperes.sub(" ", t))).strip("-")
+    return "_".join([mots or "courrier", *reperes.findall(t)])
+
+
+def fichiers_relance(date, num, niveau):
+    """Nom du PDF, avec le niveau de relance de son copropriétaire, et nom qu'il avait avant la version 2.2.10."""
+    titre = f"{m.NIVEAUX[niveau]} du {m.date_fr(date)}"
+    return f"{nom_operation(titre)}_{num}.pdf", f"{nom_fichier(titre)}_{num}.pdf"
+
+
+def garder_noms(db, d, lot):
+    """Un PDF créé avant la version 2.2.10 garde son nom : c'est l'original."""
+    plein = _absolu(dossier(db, d, lot)[0])
+    if os.path.isdir(plein):
+        present = lambda nouveau, ancien: (
+            ancien if not complet(os.path.join(plein, nouveau)) and complet(os.path.join(plein, ancien)) else nouveau
+        )
+        lot["tous"] = present(lot["tous"], TOUS)
+        for n, ((nom, *reste),) in lot["pieces"].items():
+            lot["pieces"][n] = [(present(nom, lot["anciens"][n]), *reste)]
+    return lot
+
+
+def _fichier_eau(annee):
+    return _absolu(f"{annee}/{nom_operation(f'Répartition de l’eau {annee}')}.pdf")
+
+
+def pdf_eau(annee):
+    """PDF de la répartition de l'eau gardé lors de sa validation, ou None."""
+    return _fichier_eau(annee) if complet(_fichier_eau(annee)) else None
+
+
+def creer_eau(db, d, document, imprimer):
+    """Garde le résultat de la répartition de l'eau. Un PDF déjà créé n'est pas refait."""
+    annee = int(d["annee"])
+    if not pdf_eau(annee):
+        document(db, "eau", dict(annee=str(annee)))  # refuse une répartition qui n'est pas validée
+        os.makedirs(os.path.dirname(_fichier_eau(annee)), exist_ok=True)
+        imprimer([(_fichier_eau(annee), "eau", dict(annee=str(annee)))])
+    return dict(fichier=os.path.basename(_fichier_eau(annee)))
+
+
+def ecarter_eau(annee):
+    """Les écritures sont annulées : le PDF est mis de côté."""
+    f = _fichier_eau(annee)
+    if os.path.exists(f):
+        try:
+            os.rename(f, f"{f[:-4]}_annulé_{datetime.datetime.now():%Y%m%d-%H%M%S}.pdf")
+        except OSError:
+            raise Erreur(f"Le fichier {f} est ouvert dans un autre programme : fermez-le, puis recommencez.")
+
+
+def original(db, d, *noms):
+    """Emplacement d'un courrier de cette opération tel qu'il a été créé, sous l'un de ces noms, ou None s'il n'existe pas."""
+    colonne, v = repere(d)
+    relatif = un(db, f"SELECT dossier FROM courriers WHERE {colonne}=?", v)
+    chemins = [os.path.join(_absolu(relatif), nom) for nom in noms] if relatif else []
+    return next((c for c in chemins if complet(c)), None)
 
 
 def complet(chemin):
@@ -120,7 +192,7 @@ def _tous_a_jour(plein, lot):
     """Le fichier global existe et n'est pas plus ancien que les courriers : une relance peut s'ajouter à celles du
     jour.
     """
-    chemin = os.path.join(plein, TOUS)
+    chemin = os.path.join(plein, lot["tous"])
     if not complet(chemin):
         return False
     fait = os.path.getmtime(chemin)
@@ -170,7 +242,7 @@ def creer(db, d, lot, document, imprimer, nums=None):
         if not complet(os.path.join(plein, _fichier(lot, n)[0]))
     ]
     if nums is None and not _tous_a_jour(plein, lot) or nums is None and lot["genre"] == "relance" and a_faire:
-        a_faire.append((TOUS, *lot["ensemble"]))
+        a_faire.append((lot["tous"], *lot["ensemble"]))
     for _, doc, q in a_faire[-1:]:
         document(db, doc, q)  # signale une erreur avant de lancer le navigateur
     imprimer([(os.path.join(plein, nom), doc, q) for nom, doc, q in a_faire[:PAR_ETAPE]])

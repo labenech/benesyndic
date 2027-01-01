@@ -173,7 +173,7 @@ def convocation(db, ident, copro=None):
         + "<p>Pièces jointes :</p><ul>"
         + "".join(f"<li>{h(x)}</li>" for x in pieces_jointes(a))
         + "</ul>"
-        + f'<p class="signature">{h(p.get("carnet_syndic_qualite") or "Le syndic")}{"<br>" + h(p["carnet_syndic_nom"]) if p.get("carnet_syndic_nom") else ""}</p>'
+        + '<p class="signature">Le syndic</p>'
         + f'<div class="odj"><h1>Ordre du jour</h1>{ordre_du_jour(a, rs)}</div>'
     )
     for c, _ in _destinataires(db, a, copro):
@@ -502,7 +502,7 @@ def notification(db, ident, copro=None):
         raise Erreur("Terminez d'abord l'assemblée.")
     corps = (
         f"<p>Veuillez trouver ci-joint le procès-verbal de l'assemblée générale {a['nature']} des copropriétaires du {long(a['date'])}.</p><p>Il vous est notifié conformément à l'article 42 de la loi du 10 juillet 1965.</p><p>{h(CONTESTATION)}</p>"
-        + f'<p class="signature">{h(p.get("carnet_syndic_qualite") or "Le syndic")}{"<br>" + h(p["carnet_syndic_nom"]) if p.get("carnet_syndic_nom") else ""}</p>'
+        + '<p class="signature">Le syndic</p>'
     )
     pages = [
         courrier(p, c, "Notification du procès-verbal d'assemblée générale", corps)

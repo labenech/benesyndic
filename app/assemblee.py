@@ -10,6 +10,7 @@ import re
 
 import metier as m
 from metier import Erreur, lignes, un
+from releves import majuscules
 
 MAJORITES = {
     "24": "majorité art. 24",
@@ -58,6 +59,8 @@ CHAMPS = (
     "ouverture",
     "cloture",
 )
+
+CANDIDAT = "Élection de "  # début de l'intitulé du vote sur un membre du conseil syndical
 
 # Résolutions courantes : code, titre, majorité, texte. {président}, {scrutateurs} et {secrétaire} sont remplacés à l'édition ;
 # {exercice}, {fin}, {suivant}, {budget} et {fonds} le sont quand la résolution est ajoutée.
@@ -513,6 +516,7 @@ def etat(db, ident):
         assemblee=a,
         participants=[e | pres[n] for n, e in voix.items()],
         total=round(sum(e["voix"] for e in voix.values()), 6),
+        personnes=personnes(db, set(voix)),
         sans_voix=lots_sans_voix(db, a),
         resolutions=[
             r
@@ -612,6 +616,42 @@ def _annee_suivante(texte, ecart):
     )
 
 
+def personnes(db, numeros=None):
+    """Noms à proposer pour une assemblée, pris dans les fiches : une entrée par personne, même pour un couple.
+
+    numeros : les copropriétaires à garder ; sinon, tous ceux qui ne sont pas partis.
+    """
+    res = []
+    for c in lignes(db, "SELECT * FROM coproprietaire WHERE syndicat=0 ORDER BY nom, numero"):
+        if c["numero"] not in numeros if numeros is not None else c["sortie"]:
+            continue
+        for civilite, nom in ((c["civilite"], c["nom"]), (c["civilite2"], c["nom2"])):
+            if nom:  # « M. et Mme » ne désigne pas une seule personne
+                res.append(nom if " et " in civilite else f"{civilite} {nom}".strip())
+    return res
+
+
+def _reconnaitre(noms, texte):
+    """Le nom de la fiche qui correspond à un nom écrit à la main, ou None s'il n'y en a pas un seul."""
+    mots = lambda t: set(re.findall(r"\w+", majuscules(t))) - {"M", "MR", "MME", "MLLE", "MONSIEUR", "MADAME", "ET"}
+    dits = mots(texte)
+    trouves = [nom for nom in noms if dits and mots(nom) and (dits <= mots(nom) or mots(nom) <= dits)]
+    return trouves[0] if len(trouves) == 1 else None
+
+
+def _conseil(db):
+    """Membres du conseil syndical notés au carnet, sous le nom de leur fiche. Les autres ne sont pas proposés."""
+    noms, dits = personnes(db), db.execute("SELECT objet FROM carnet WHERE rubrique='Conseil syndical' ORDER BY id")
+    return list(dict.fromkeys(filter(None, (_reconnaitre(noms, objet) for (objet,) in dits))))
+
+
+def _candidat(noms, r):
+    """Une question « Élection de … » reprise d'une autre assemblée, avec le nom de la fiche s'il est reconnu."""
+    dit = r["titre"].removeprefix(CANDIDAT).strip()
+    nom = _reconnaitre(noms, dit) if r["titre"].startswith(CANDIDAT) else None
+    return r | {k: r[k].replace(dit, nom) for k in ("titre", "texte")} if nom else r
+
+
 def creer(db, d):
     """Crée une assemblée, avec les questions habituelles ou celles d'une assemblée précédente."""
     v = dict(nature="annuelle", heure="", lieu="") | _valider(db, d)
@@ -634,14 +674,15 @@ def creer(db, d):
         f"INSERT INTO assemblee({','.join(v)}) VALUES({','.join('?' * len(v))})", tuple(v.values())
     ).lastrowid
     if ancienne:
+        noms = personnes(db)
         for i, r in enumerate(resolutions(db, ancienne), 1):
-            r = r | dict(texte=r["texte_adopte"].strip() or r["texte"])
+            r = _candidat(noms, r | dict(texte=r["texte_adopte"].strip() or r["texte"]))
             _inserer(
                 db, ident, i, r | {k: _annee_suivante(r[k], v["annee"] - ancienne["annee"]) for k in ("titre", "texte")}
             )
     elif source == "habituel":
         par, rang = {x["code"]: x for x in modeles(db, v["annee"])}, 0
-        conseil = [r[0] for r in db.execute("SELECT objet FROM carnet WHERE rubrique='Conseil syndical' ORDER BY id")]
+        conseil = _conseil(db)
         for code in HABITUEL:
             rang += 1
             _inserer(db, ident, rang, par[code])
@@ -652,7 +693,7 @@ def creer(db, d):
                     ident,
                     rang,
                     dict(
-                        titre=f"Élection de {nom}",
+                        titre=CANDIDAT + nom,
                         majorite="25",
                         texte=f"L'assemblée élit {nom} membre du conseil syndical.",
                         sous=1,

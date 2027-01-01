@@ -1081,14 +1081,63 @@ def _annexe_tantiemes(db, p, lots, titre):
     )
 
 
-def carnet(db):
-    """Carnet d'entretien de l'immeuble."""
-    p, fiches = params(db), lignes(
+def _rubriques_carnet(db):
+    fiches = lignes(
         db,
         "SELECT * FROM carnet ORDER BY CASE WHEN rubrique LIKE 'Travaux%' OR rubrique='Information' THEN debut END, id",
     )
+    return {k: [f for f in fiches if f["rubrique"] == k] for k in RUBRIQUES}
+
+
+def _couples(l):
+    return "".join(f"<div><span>{_multi(a)}</span><span>: {_multi(b)}</span></div>" for a, b in l)
+
+
+def _fiche_carnet(l):
+    """Tableau à deux colonnes, sans les lignes vides. Les valeurs sont du HTML."""
+    return '<table class="fiche">' + "".join(f"<tr><th>{h(a)}</th><td>{b}</td></tr>" for a, b in l if b) + "</table>"
+
+
+def _grille_carnet(k, fiches):
+    tetes = RUBRIQUES[k][1]
+    corps = "".join(
+        "<tr>"
+        + "".join(f"<td{' class=n' if t.startswith('Coût') else ''}>{c}</td>" for t, c in zip(tetes, _ligne_carnet(f)))
+        + "</tr>"
+        for f in fiches
+    )
+    return (
+        f'<table class="grille {"infos" if k == "Information" else ""}"><thead><tr>'
+        + "".join(f"<th>{h(t)}</th>" for t in tetes)
+        + f"</tr></thead><tbody>{corps}</tbody></table>"
+    )
+
+
+def extrait_carnet(db):
+    """Page jointe aux états datés : ce que le carnet dit de l'immeuble, sans le syndic, le conseil ni les notes libres."""
+    p, par = params(db), _rubriques_carnet(db)
+    for f in par["Contrat"]:
+        if f["fin"] < m.aujourdhui():  # sans doute reconduit : la page « États datés » le signale au syndic
+            f["fin"] = ""
+    corps = _fiche_carnet(
+        [
+            ("Année de construction", h(p.get("carnet_construction", ""))),
+            ("Étages", h(p.get("carnet_etages", ""))),
+            ("Règlement de copropriété", _multi(p.get("carnet_reglement", ""))),
+            ("Équipements", _couples((f["objet"], f["notes"] or "oui") for f in par["Équipement"])),
+        ]
+    ) + "".join(
+        f"<h2>{h(RUBRIQUES[k][0])}</h2>" + _grille_carnet(k, par[k])
+        for k in ("Contrat", "Diagnostic", "Travaux", "Travaux prévus")
+        if par[k]
+    )
+    return feuille(f'<div class="extrait"><h2>Renseignements tirés du carnet d\'entretien</h2>{corps}</div>')
+
+
+def carnet(db):
+    """Carnet d'entretien de l'immeuble."""
+    p, par = params(db), _rubriques_carnet(db)
     lots = lignes(db, "SELECT * FROM lot ORDER BY batiment, numero")
-    par = {k: [f for f in fiches if f["rubrique"] == k] for k in RUBRIQUES}
     rue = p.get("immeuble_adresse") or p.get("adresse", "")
     cp_ville = f"{p.get('cp', '')} {p.get('ville', '')}".strip()
     bats = sorted({l["batiment"] for l in lots if l["batiment"]})
@@ -1097,11 +1146,10 @@ def carnet(db):
         car.append(("Bâtiments", f"{len(bats)} ({', '.join(bats)})"))
     if p.get("carnet_etages"):
         car.append(("Étages", p["carnet_etages"]))
-    couples = lambda l: "".join(f"<div><span>{_multi(a)}</span><span>: {_multi(b)}</span></div>" for a, b in l)
     identite = [
         ("Adresse de l'immeuble", f"{h(rue)}<br>{h(cp_ville)}"),
-        ("Caractéristiques de l'immeuble", couples(car)),
-        ("Équipements", couples((f["objet"], f["notes"]) for f in par["Équipement"])),
+        ("Caractéristiques de l'immeuble", _couples(car)),
+        ("Équipements", _couples((f["objet"], f["notes"]) for f in par["Équipement"])),
         ("Année de construction", h(p.get("carnet_construction", ""))),
         ("Règlement de copropriété", _multi(p.get("carnet_reglement", ""))),
     ]
@@ -1111,40 +1159,23 @@ def carnet(db):
         ("Téléphone", p.get("carnet_syndic_tel", "")),
         ("Mail", p.get("email", "")),
     ]
-    fiche = (
-        lambda l: '<table class="fiche">'
-        + "".join(f"<tr><th>{h(a)}</th><td>{b}</td></tr>" for a, b in l if b)
-        + "</table>"
-    )
 
     def section(k):
-        titre, tetes = RUBRIQUES[k]
+        titre = RUBRIQUES[k][0]
         if not par[k]:
             return "" if k != "Contrat" else f"<h2>{titre}</h2><p>Aucun contrat enregistré.</p>"
         if k == "Conseil syndical" and p.get("carnet_conseil_fin"):
             titre += f" (jusqu'en {p['carnet_conseil_fin']})"
-        corps = "".join(
-            "<tr>"
-            + "".join(
-                f"<td{' class=n' if t.startswith('Coût') else ''}>{c}</td>" for t, c in zip(tetes, _ligne_carnet(f))
-            )
-            + "</tr>"
-            for f in par[k]
-        )
-        return (
-            f'<h2>{h(titre)}</h2><table class="grille {"infos" if k == "Information" else ""}"><thead><tr>'
-            + "".join(f"<th>{h(t)}</th>" for t in tetes)
-            + f"</tr></thead><tbody>{corps}</tbody></table>"
-        )
+        return f"<h2>{h(titre)}</h2>" + _grille_carnet(k, par[k])
 
     couverture = f'<div class="couverture"><h1>Carnet d\'entretien</h1><h1>{h(rue)}</h1><h1>{h(cp_ville)}</h1></div>'
     corps = (
         feuille(couverture)
         + feuille(f'<div class="decret">{DECRET}</div>')
         + feuille(
-            fiche(identite)
+            _fiche_carnet(identite)
             + f"<h2>{h(p.get('carnet_syndic_qualite') or 'Syndic bénévole')}</h2>"
-            + fiche((a, h(b)) for a, b in syndic)
+            + _fiche_carnet((a, h(b)) for a, b in syndic)
             + section("Conseil syndical")
         )
         + feuille("".join(section(k) for k in ("Contrat", "Diagnostic", "Travaux", "Travaux prévus", "Information")))

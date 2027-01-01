@@ -20,7 +20,8 @@ export const nomCle = n => S.cles.find(c => c.id === n)?.libelle ?? (n ? `Clé $
 
 export const nomCompte = n => S.comptes.find(c => c.numero === n)?.libelle ?? "";
 
-const CLES_EAU = [198, 199]; // index et consommations d'eau en m³, voir la page Relevés d'eau : ce ne sont pas des tantièmes
+export const CLE_COMPTEURS = 199; // ses lots sont ceux qui ont un compteur d'eau individuel
+const CLES_EAU = [198, CLE_COMPTEURS]; // index et consommations d'eau en m³, voir la page Relevés d'eau : ce ne sont pas des tantièmes
 
 export const vraiesCles = () => S.cles.filter(c => !CLES_EAU.includes(c.id));
 

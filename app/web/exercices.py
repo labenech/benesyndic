@@ -1,6 +1,7 @@
 """Enregistrement des étapes de fin d'exercice : eau, contrôle, approbation, arrondis, clôture, relances."""
 
 import base
+import courriers
 import creation
 import metier as m
 import releves
@@ -34,8 +35,15 @@ def post_gestion_eau(db, d):
     m.choisir_gestion_eau(db, d["choix"])
 
 
-def post_activer_eau(db, d):
-    creation.activer_eau(db, [int(n) for n in d["lots"]])
+def post_compteur_eau(db, d):
+    """Déclare, ou retire, le compteur d'eau individuel d'un lot."""
+    lot, lots = entier(d["lot"], "lot"), m.lots_compteurs(db)
+    creation.activer_eau(db, sorted({*lots, lot} if d["present"] else {*lots} - {lot}))
+
+
+def post_index_eau(db, d):
+    nouveau = None if d.get("nouveau") is None else nombre(d["nouveau"], "nouvel index")
+    m.noter_index(db, int(d["annee"]), entier(d["lot"], "lot"), nombre(d["ancien"], "ancien index"), nouveau)
 
 
 def post_eau_calcul(db, d):
@@ -61,6 +69,7 @@ def post_eau_ecritures(db, d):
 
 def post_eau_annuler(db, d):
     m.annuler_eau(db, int(d["annee"]))
+    courriers.ecarter_eau(int(d["annee"]))
 
 
 def post_facture_eau(db, d):

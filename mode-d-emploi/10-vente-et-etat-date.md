@@ -25,8 +25,14 @@ Avant de commencer, validez les appels déjà échus et lisez le dernier relevé
 
 1. Dans **Situation au**, mettez la date prévue de la vente, puis cliquez sur **Calculer**.
 2. Cochez tous les lots vendus. Ils doivent appartenir au même copropriétaire.
-3. Complétez les textes sur les travaux votés et les procédures en cours.
-4. Cliquez sur **Pré-état daté** ou sur **État daté**.
+3. Complétez les textes sur les travaux votés et les procédures en cours, ou cochez qu'il n'y en a pas. Pour l'état daté, ajoutez l'office notarial et, s'il y en a, vos frais : ils sont plafonnés à 380 €.
+4. Vérifiez **Remboursement de l'avance de trésorerie**. Par défaut, l'acheteur rembourse directement le vendeur. L'autre choix passe par le syndicat, qui rembourse le vendeur et réclame l'avance à l'acheteur.
+5. Relisez ce qui vient du carnet d'entretien : les assurances, les travaux votés et la fibre optique. La case **Joindre les renseignements du carnet d'entretien** ajoute une page avec les équipements, les contrats, les diagnostics et les travaux.
+6. Cliquez sur **Pré-état daté**, sur **État daté** ou sur **Certificat de l'article 20**.
+
+> **Conseil.** Tenez le carnet d'entretien à jour : c'est lui qui remplit ces réponses à chaque vente. Seuls les **Travaux prévus** qui ont une date de décision sont repris comme travaux votés. Retirez ceux qui sont déjà appelés.
+
+L'état daté suit les rubriques du questionnaire des notaires. « Néant » signifie que la comptabilité ne contient rien de tel : vérifiez ces lignes si le syndicat a un emprunt. Le certificat dit si le vendeur est à jour. Il n'est valable qu'un mois : établissez-le juste avant la vente.
 
 ![Le choix des lots vendus](images/etat-date-lots.png)
 
@@ -34,7 +40,7 @@ Avant de commencer, validez les appels déjà échus et lisez le dernier relevé
 
 Le document s'ouvre avec un encadré **À vérifier**, qui n'est là que pour vous. Relisez les points signalés, puis cliquez sur **Imprimer ou enregistrer en PDF**.
 
-![L'état daté](images/doc-etat.png)
+![Les premières pages de l'état daté](images/doc-etat.png)
 
 > **Exemple.** Durand vend les lots 2 et 5. L'état daté indique 855 € d'avance, 413,25 € de fonds de travaux et 730,75 € restant dus par le vendeur.
 
@@ -44,8 +50,10 @@ Attendez l'avis de mutation du notaire, puis :
 
 1. Faites une sauvegarde (**Paramètres**, **Sauvegardes**).
 2. Page **Copropriétaires**, créez la fiche de l'acheteur.
-3. Page **Lots et tantièmes**, dans **Enregistrer une vente**, choisissez le lot, l'acquéreur et la date de la vente. Cliquez sur **Enregistrer la vente**.
+3. Page **Lots et tantièmes**, dans **Enregistrer une vente**, choisissez le lot, l'acquéreur, la date de la vente et le même remboursement de l'avance que dans l'état daté. Cliquez sur **Enregistrer la vente**.
 4. Recommencez pour chaque lot vendu, cave et parking compris.
+
+Si c'est le syndicat des copropriétaires qui achète le lot, ne créez pas de fiche : choisissez **Le syndicat des copropriétaires lui-même** comme acquéreur. Ce lot n'est alors plus appelé et ne vote plus.
 
 ![L'enregistrement d'une vente](images/vente.png)
 

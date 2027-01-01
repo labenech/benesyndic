@@ -4,6 +4,7 @@ from commun import Copropriete  # isort: skip  (en premier : il indique où est 
 
 import metier as m
 from web import catalogue
+from web import fiches as api
 
 
 class TestAssemblees(Copropriete):
@@ -146,6 +147,17 @@ class TestAssemblees(Copropriete):
         self.assertEqual(
             (lot["nums"], [p[1] for p in lot["pieces"]["1"]]), (["1", "2", "3", "4"], ["notification", "pv"])
         )
+        # Le nom et la qualité du syndic, saisis dans le carnet d'entretien, ne sortent que dans ce carnet.
+        db.execute("INSERT OR REPLACE INTO parametre VALUES('carnet_syndic_nom','NOMDUSYNDIC')")
+        db.execute("INSERT OR REPLACE INTO parametre VALUES('carnet_syndic_qualite','QUALITEDUSYNDIC')")
+        page = lambda nom, **q: catalogue.document(db, nom, {k: str(v) for k, v in q.items()})
+        for html in (
+            *(page(nom, id=a) for nom in ("convocation", "pouvoir", "vote", "notification", "presence", "pv")),
+            *(page("annexe", annee=2030, numero=n) for n in range(1, 6)),
+        ):
+            self.assertNotRegex(html, "NOMDUSYNDIC|QUALITEDUSYNDIC")
+        self.assertIn('<p class="signature">Le syndic</p>', page("convocation", id=a))
+        self.assertRegex(page("carnet"), "NOMDUSYNDIC")
         # L'ordre du jour se reprend l'année suivante, avec le texte adopté
         b = ag.creer(db, dict(date="2031-06-30", cle=1, annee=2029, source=str(a)))
         self.assertEqual([r["texte"] for r in ag.etat(db, b)["resolutions"]], ["Texte", "Texte amendé", "Texte", ""])
@@ -158,6 +170,35 @@ class TestAssemblees(Copropriete):
             db.execute("SELECT (SELECT count(*) FROM vote), (SELECT count(*) FROM assemblee_presence)").fetchone()[:],
             (0, 0),
         )
+
+    def test_candidats_au_conseil(self):
+        """Le nom d'un candidat est celui de sa fiche, pas celui du carnet d'entretien."""
+        import assemblee as ag
+
+        db = self.db
+        ajouter = lambda **v: api.post_fiche(db, dict(table="coproprietaire", valeurs=v))["id"]
+        numero = ajouter(nom="LEFÈVRE Anne", nom2="ROCHE Paul")
+        ajouter(nom="PETIT Jean")
+        ajouter(nom="PETIT Louis")
+        for objet in ("Mme Lefevre Anne", "M. Petit", "M. INCONNU Marc"):  # deux PETIT : rien n'est proposé
+            db.execute("INSERT INTO carnet(rubrique,objet) VALUES('Conseil syndical',?)", (objet,))
+        a = ag.creer(db, dict(date="2030-06-30", cle=1, source="habituel"))
+        titres = [r["titre"] for r in ag.etat(db, a)["resolutions"]]
+        self.assertEqual([t for t in titres if t.startswith("Élection de ")], ["Élection de LEFÈVRE Anne"])
+        # Un couple compte pour deux personnes ; les questions reprises prennent aussi le nom de la fiche.
+        self.assertTrue({"LEFÈVRE Anne", "ROCHE Paul"} <= set(ag.personnes(db)))
+        db.execute(
+            "UPDATE resolution SET titre='Élection de M. Roche', texte='Élit M. Roche.' WHERE titre LIKE 'Élection de LEF%'"
+        )
+        b = ag.creer(db, dict(date="2031-06-30", cle=1, source=str(a)))
+        self.assertIn(
+            ("Élection de ROCHE Paul", "Élit ROCHE Paul."),
+            [(r["titre"], r["texte"]) for r in ag.etat(db, b)["resolutions"]],
+        )
+        # Le compte suit la fiche, même quand seul le second nom change.
+        api.post_fiche(db, dict(table="coproprietaire", id=numero, valeurs=dict(nom2="MARCHAND Paul")))
+        libelle = "SELECT libelle FROM compte WHERE numero=(SELECT compte FROM coproprietaire WHERE numero=?)"
+        self.assertEqual(db.execute(libelle, (numero,)).fetchone()[0], "LEFÈVRE Anne et MARCHAND Paul")
 
     def test_plus_de_trois_pouvoirs(self):
         import assemblee as ag

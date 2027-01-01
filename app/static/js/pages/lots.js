@@ -1,12 +1,19 @@
 /* Page « Lots et tantièmes ». */
 import {champ, choix, lien, options, tableau, titre} from "../outils/composants.js";
 import {champs, dire, page, sur} from "../outils/ecran.js";
-import {clesActives, nomCopro, oCopros, relireEtat, S} from "../outils/etat.js";
+import {CLE_COMPTEURS, clesActives, nomCopro, oCopros, relireEtat, S} from "../outils/etat.js";
 import {enregistrer} from "../outils/navigation.js";
 import {envoyer} from "../outils/serveur.js";
-import {fr, h, html, nb, nombre} from "../outils/texte.js";
+import {eur, fr, h, html, nb, nombre} from "../outils/texte.js";
+
+// Le syndicat peut acquérir un lot : sa fiche se crée alors toute seule, si elle n'existe pas encore.
+const proprietaires = () =>
+  oCopros("numero", "", "Choisir") +
+  (S.coproprietaires.some(c => c.syndicat) ? "" : options([["syndicat", "Le syndicat des copropriétaires lui-même"]]));
 
 function blocLots({K, COL, v}) {
+  const eau = S.gestion_eau === "compteurs",
+    equipe = n => S.tantiemes.some(t => t.cle === CLE_COMPTEURS && t.lot === n);
   return html`<div class="bloc">
     ${
       S.lots.length
@@ -14,13 +21,14 @@ function blocLots({K, COL, v}) {
             <table class="lots">
               <thead>
                 <tr>
-                  <th colspan="6"></th>
+                  <th colspan="${eau ? 7 : 6}"></th>
                   ${K.length ? html`<th class="groupe" colspan="${K.length}">Clés de répartition</th>` : ""}
                 </tr>
                 <tr>
                   <th>Lot</th>
                   ${COL.map(([, t]) => html`<th>${t}</th>`).join("")}
                   <th>Copropriétaire</th>
+                  ${eau ? "<th class='eau'>Compteur d'eau</th>" : ""}
                   ${K.map(c => html`<th class="cle">${h(c.libelle.replace(/^Tantièmes (.)/, (_, x) => x.toUpperCase()))}</th>`).join("")}
                 </tr>
               </thead>
@@ -32,12 +40,13 @@ function blocLots({K, COL, v}) {
                         <td>${l.numero}</td>
                         ${COL.map(([c, t]) => html`<td><input class="texte" data-l="${l.numero}" data-c="${c}" aria-label="${t} du lot ${l.numero}" value="${h(l[c])}" /></td>`).join("")}
                         <td>${h(nomCopro(l.coproprietaire))}</td>
+                        ${eau ? html`<td><input type="checkbox" data-eau="${l.numero}" aria-label="Compteur d'eau individuel, lot ${l.numero}" ${equipe(l.numero) ? "checked" : ""} /></td>` : ""}
                         ${K.map(c => html`<td class="cle"><input inputmode="decimal" aria-label="${h(c.libelle)}, lot ${l.numero}" data-t="${l.numero}" data-k="${c.id}" value="${h(String(v(l.numero, c.id) || "").replace(".", ","))}" /></td>`).join("")}
                       </tr>`,
                   )
                   .join("")}
                 <tr class="total">
-                  <td colspan="6">Total</td>
+                  <td colspan="${eau ? 7 : 6}">Total</td>
                   ${K.map(c => html`<td class="cle">${nb(S.tantiemes.filter(t => t.cle === c.id).reduce((s, t) => s + t.valeur, 0))}</td>`).join("")}
                 </tr>
               </tbody>
@@ -74,11 +83,21 @@ function blocVente() {
     </p>
     <form id="ven">
       ${choix("lot", "Lot", options(S.lots.map(l => [l.numero, `Lot ${l.numero}, ${nomCopro(l.coproprietaire)}`])))}
-      ${choix("acquereur", "Acquéreur", oCopros("numero", "", "Choisir"), "required")}
-      ${champ("date", "Date de la vente", S.aujourdhui, 'type="date" required', "court")}<button>
-        Enregistrer la vente
-      </button>
+      ${choix("acquereur", "Acquéreur", proprietaires(), "required")}
+      ${champ("date", "Date de la vente", S.aujourdhui, 'type="date" required', "court")}
+      ${choix(
+        "avance",
+        "Avance de trésorerie",
+        options([
+          ["direct", "Entre acheteur et vendeur"],
+          ["syndicat", "Par le syndicat"],
+        ]),
+      )}<button>Enregistrer la vente</button>
     </form>
+    <p class="sous suite">
+      Entre acheteur et vendeur, l'avance suit le lot sans aucune écriture. Par le syndicat, l'application la crédite au
+      vendeur et la débite à l'acquéreur. Faites le même choix que dans l'état daté.
+    </p>
   </div>`;
 }
 
@@ -92,7 +111,7 @@ function blocVentes() {
             une clôture ou une assemblée.
           </p>
           ${tableau(
-            ["Date", "Lot", "Vendeur", "Acquéreur", ""],
+            ["Date", "Lot", "Vendeur", "Acquéreur", "Avance", ""],
             S.ventes.map(
               x =>
                 html`<tr>
@@ -107,6 +126,7 @@ function blocVentes() {
                   <td>${x.lot}</td>
                   <td>${h(nomCopro(x.vendeur))}</td>
                   <td>${h(nomCopro(x.acquereur))}</td>
+                  <td>${x.avance ? `par le syndicat, ${eur(x.avance)} €` : "entre les parties"}</td>
                   <td class="n"><button class="danger petit" data-ann-v="${x.id}">Annuler la vente</button></td>
                 </tr>`,
             ),
@@ -121,7 +141,7 @@ function blocNouveauLot() {
     <h2>Ajouter un lot</h2>
     <form id="lot">
       ${champ("numero", "N° du nouveau lot", "", 'type="number" min="1" required', "court")}
-      ${choix("coproprietaire", "Copropriétaire", oCopros("numero", "", "Choisir"), "required")}<button class="second">
+      ${choix("coproprietaire", "Copropriétaire", proprietaires(), "required")}<button class="second">
         Ajouter le lot
       </button>
     </form>
@@ -159,6 +179,12 @@ export function pageLots() {
       {lot: Number(e.dataset.t), cle: Number(e.dataset.k), valeur: e.value.trim() ? nombre(e.value) : 0},
       "Tantièmes enregistrés.",
     );
+  });
+  sur("[data-eau]", "change", async e => {
+    const lot = Number(e.dataset.eau);
+    await envoyer("compteur_eau", {lot, present: e.checked});
+    await relireEtat();
+    dire(e.checked ? `Lot ${lot} : compteur d'eau individuel.` : `Lot ${lot} : pas de compteur d'eau individuel.`);
   });
   sur("#ven", "submit", async f => {
     const x = champs(f);

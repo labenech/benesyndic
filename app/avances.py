@@ -94,6 +94,47 @@ def appeler(db, piece, date, calcul):
     _ajouter(db, date, parts, APPEL, piece)
 
 
+def rembourser(db, vente):
+    """Écritures d'une vente quand le syndicat rembourse l'avance du lot au vendeur et la réclame à l'acquéreur.
+
+    Le compte d'avances et l'avance du lot ne changent pas. Sans ces écritures, acheteur et vendeur s'arrangent entre eux.
+    """
+    v = db.execute("SELECT * FROM mutation WHERE id=?", (vente,)).fetchone()
+    montant, compte = par_lot(db, v["date"]).get(v["lot"], 0), _compte(db)
+    if montant <= 0:
+        raise Erreur(f"L'avance du lot {v['lot']} n'est pas connue : enregistrez-la dans « États datés ».")
+    comptes = {}
+    for qui in ("vendeur", "acquereur"):
+        c = db.execute("SELECT compte, syndicat FROM coproprietaire WHERE numero=?", (v[qui],)).fetchone()
+        if c["syndicat"]:
+            raise Erreur("Le syndicat est partie à cette vente : choisissez « Entre acheteur et vendeur ».")
+        comptes[qui] = c["compte"]
+    libelle = f"Avance de trésorerie du lot {v['lot']}, vente du {m.date_fr(v['date'])}"
+    ligne = lambda c, face, **sens: dict(compte=c, contrepartie=face, libelle=libelle, **sens)
+    piece = m.passer(
+        db,
+        v["date"],
+        "OD",
+        [
+            ligne(compte, comptes["vendeur"], debit=montant),
+            ligne(comptes["vendeur"], compte, credit=montant),
+            ligne(comptes["acquereur"], compte, debit=montant),
+            ligne(compte, comptes["acquereur"], credit=montant),
+        ],
+    )
+    db.execute("INSERT INTO avance_vente SELECT id, ? FROM ecriture WHERE piece=?", (vente, piece))
+
+
+def annuler_remboursement(db, vente):
+    """Retire les écritures de l'avance d'une vente. Vrai s'il y en avait."""
+    piece = un(
+        db, "SELECT e.piece FROM avance_vente a JOIN ecriture e ON e.id=a.ecriture WHERE a.mutation=? LIMIT 1", vente
+    )
+    if piece:
+        m.supprimer_piece(db, piece)
+    return bool(piece)
+
+
 def convertir(db):
     """La version 1.26 calculait l'avance d'après une règle : ses montants deviennent ceux des lots, puis la règle
     disparaît. Une seule fois, d'après le solde réel du compte.

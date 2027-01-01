@@ -26,13 +26,13 @@ et les documents que vous choisissez de mettre dans l'extranet.
 - **Clôture et répartition des charges** : décompte de chaque copropriétaire, relevé des dépenses, annexes comptables 1 à 5 (la cinquième se complète à la main s'il y a des travaux en cours). Les petits arrondis sont soldés pour vous, après validation.
 - **Assemblée générale** : ordre du jour avec modèles de résolutions, convocation, pouvoirs, vote par correspondance, feuille de présence, calcul des majorités, procès-verbal et notification.
 - **Budget et fonds de travaux** : budget prévisionnel et calendrier des appels, par trimestre ou selon vos dates.
-- **Eau** : compteurs relevés par le syndic, facture commune aux tantièmes ou abonnements individuels. Avec des compteurs, le prix du m³ et la part de chacun sont calculés.
+- **Eau** : compteurs relevés par le syndic, facture commune aux tantièmes ou abonnements individuels. Avec des compteurs, le prix du m³ et la part de chacun sont calculés. Les index se saisissent au fur et à mesure et le résultat est gardé en PDF.
 
 ### Quand le besoin se présente
 
-- Extranet : les documents communs et ceux de chaque copropriétaire, mis en ligne par Google Drive ou un service semblable.
+- Extranet : les documents communs, et un dossier privé par copropriétaire avec ses appels, ses relances et ses répartitions de charges, mis en ligne par Google Drive ou un service semblable.
 - Carnet d'entretien : contrats, diagnostics, travaux, conseil syndical.
-- Vente d'un lot : changement de propriétaire, pré-état daté et état daté.
+- Vente d'un lot : changement de propriétaire, pré-état daté, état daté et certificat de l'article 20, préremplis par la comptabilité et le carnet d'entretien.
 - Changement de syndic : dossier de passation complet, en un seul fichier compressé.
 - Dossier de secours facultatif : de quoi continuer si le syndic n'est plus là.
 - Plusieurs copropriétés, chacune avec ses données, ses réglages et ses sauvegardes.
@@ -109,9 +109,9 @@ La page « Extranet » remplit un dossier de l'ordinateur, par exemple `G:\Mon D
 BénéSyndic ne se connecte pas à Google : vous partagez vous-même chaque dossier, une fois, en lecture et avec des adresses précises.
 
 - `1 Dossiers communs` : carnet d'entretien et, par année, factures, relevé général des dépenses et budget. Partagé avec tous.
-- `2 Dossiers privés` : un sous-dossier par copropriétaire, avec ses appels par année. Ne le partagez pas en entier : partagez chaque sous-dossier avec lui seul.
+- `2 Dossiers privés` : un sous-dossier par copropriétaire, avec ses appels, sa répartition des charges et ses relances par année. Ne le partagez pas en entier : partagez chaque sous-dossier avec lui seul.
 
-Un document décoché est retiré à la mise à jour suivante. Les fichiers que vous déposez vous-même ne sont jamais modifiés.
+Un document décoché est retiré à la mise à jour suivante. Les fichiers que vous déposez vous-même ne sont jamais modifiés, sauf si vous cliquez sur « Remplacer ».
 Après une vente ou un changement d'adresse mail, la page indique les accès à ajouter et à retirer.
 Avec un compte Google gratuit, chaque destinataire a besoin d'un compte Google, qui peut être créé avec son adresse habituelle.
 

@@ -42,7 +42,7 @@ Le jour de l'assemblée, indiquez pour chacun : **Absent**, **Présent**, **Pré
 
 ![Les présences](images/ag-presences.png)
 
-Imprimez la **Feuille de présence** et faites-la signer. Saisissez ensuite le président, les scrutateurs et le secrétaire, puis cliquez sur **Enregistrer le bureau**.
+Imprimez la **Feuille de présence** et faites-la signer. Choisissez ensuite le président, les scrutateurs et le secrétaire dans la liste des copropriétaires (ou **Autre personne**), puis cliquez sur **Enregistrer le bureau**.
 
 > **Conseil.** Si vous n'aurez pas d'ordinateur en séance, imprimez la feuille de présence à l'avance et notez les votes sur papier. Vous les saisirez le soir.
 

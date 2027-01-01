@@ -4,9 +4,11 @@
     <dossier>/2 Dossiers privés/   un sous-dossier par copropriétaire, partagé avec lui seul
 
 L'application ne se connecte à aucun service : le partage se fait à la main, une fois par dossier. Elle ne remplace et
-ne supprime que les fichiers qu'elle a créés (table extranet) ; ceux que l'utilisateur dépose sont laissés tels quels.
+ne supprime que les fichiers qu'elle a créés (table extranet) ; ceux que l'utilisateur dépose sont laissés tels quels, sauf
+s'il clique sur « Remplacer ».
 """
 
+import collections
 import datetime
 import hashlib
 import json
@@ -18,6 +20,7 @@ import tempfile
 
 import base
 import courriel
+import courriers
 import documents
 import factures
 import metier as m
@@ -104,7 +107,7 @@ def regler(db, dossier, depuis):
         if not os.path.isdir(os.path.dirname(dossier)):
             raise Erreur("Emplacement introuvable. Vérifiez que Google Drive pour ordinateur est ouvert et connecté.")
         os.mkdir(dossier)
-    if dossier != _lire(db, "dossier", ""):
+    if os.path.normcase(dossier) != os.path.normcase(_lire(db, "dossier", "")):
         db.execute("DELETE FROM extranet")  # les fichiers déjà rangés ailleurs restent en place
     _ecrire(db, "dossier", dossier)
     _ecrire(db, "depuis", int(depuis))
@@ -162,10 +165,10 @@ def plan(db, racine, depuis):
     """
     choix, ans, docs, problemes = _lire(db, "choix", {}), annees(db, depuis), [], []
 
-    def ajouter(cle, groupe, titre, chemin, defaut=True, note="", **x):
-        docs.append(
-            dict(cle=cle, groupe=groupe, titre=titre, chemin=chemin, choisi=choix.get(cle, defaut), note=note, **x)
-        )
+    def ajouter(cle, groupe, titre, chemin, defaut=True, note="", fixe=False, **x):
+        """fixe : toujours publié, sans case à cocher."""
+        choisi = fixe or choix.get(cle, defaut)
+        docs.append(dict(cle=cle, groupe=groupe, titre=titre, chemin=chemin, choisi=choisi, note=note, fixe=fixe, **x))
 
     ajouter(
         "carnet",
@@ -236,7 +239,8 @@ def plan(db, racine, depuis):
         copros[c["numero"]] = c | dict(dossier=nom)
         if probleme:
             problemes.append(probleme)
-    pris = {}
+    poses = {r["cle"]: r["chemin"].rsplit("/", 1)[-1] for r in lignes(db, "SELECT cle, chemin FROM extranet")}
+    pris, noms = {}, collections.defaultdict(set)
     for l in lignes(
         db,
         """SELECT DISTINCT a.*, l.coproprietaire, x.annee FROM appel a JOIN appel_ligne l ON l.appel=a.id
@@ -250,20 +254,68 @@ def plan(db, racine, depuis):
         while nom.lower() in vus:
             nom += " bis"
         vus.add(nom.lower())
-        cle, fichier = f"appel:{c['numero']}:{nom}", (
-            nom if titre == l["libelle"] else nom_sur(f"{l['date']} {titre}") + " bis" * nom.count(" bis")
-        )
-        depose = un(db, "SELECT chemin FROM extranet WHERE cle=?", cle)
-        if depose:  # un fichier déjà partagé garde son nom
-            fichier = depose.rsplit("/", 1)[-1].removesuffix(".pdf")
+        cle, debut = f"appel:{c['numero']}:{nom}", courriers.nom_operation(titre)
+        fichier = poses.get(cle)  # un fichier déjà partagé garde son nom
+        if not fichier:
+            voisins = {v.lower() for k, v in poses.items() if k.startswith(f"appel:{c['numero']}:")} | noms[
+                (c["numero"], a)
+            ]
+            while f"{debut}_{c['numero']}.pdf" in voisins:
+                debut += "_bis"
+            fichier = f"{debut}_{c['numero']}.pdf"
+        noms[(c["numero"], a)].add(fichier.lower())
         ajouter(
             cle,
             c["nom_complet"],
             f"{titre}, {documents.fr(l['date'])}",
-            f"{PRIVE}/{c['dossier']}/{a}/{fichier}.pdf",
+            f"{PRIVE}/{c['dossier']}/{a}/{fichier}",
             doc="appel",
             q=dict(id=str(l["id"]), copro=c["numero"], copie="1"),
             prive=c["numero"],
+        )
+    for r in lignes(
+        db,
+        """SELECT r.*, coalesce(x.annee, CAST(substr(r.date,1,4) AS INTEGER)) annee FROM relance r
+        LEFT JOIN exercice x ON r.date BETWEEN x.debut AND x.fin ORDER BY r.date, r.id""",
+    ):
+        a, n, c = r["annee"], r["coproprietaire"], copros.get(r["coproprietaire"])
+        if a < depuis or not c or not c["dossier"]:
+            continue
+        titre, cle = m.NIVEAUX[r["niveau"]], f"relance:{n}:{r['date']}:{r['niveau']}"
+        fichiers = courriers.fichiers_relance(r["date"], n, r["niveau"])
+        ajouter(
+            cle,
+            c["nom_complet"],
+            f"{titre}, {documents.fr(r['date'])}",
+            f"{PRIVE}/{c['dossier']}/{a}/{poses.get(cle, fichiers[0])}",
+            doc="relance",
+            q=dict(date=r["date"], niveaux=f"{n}:{r['niveau']}", copro=n),
+            prive=n,
+            source=courriers.original(db, dict(genre="relance", date=r["date"]), *fichiers),
+        )
+    # Seulement les exercices clôturés ici : l'application n'a pas le détail de ceux qui viennent d'un autre logiciel.
+    for r in lignes(
+        db,
+        """SELECT s.annee, s.coproprietaire n FROM cloture_solde s JOIN exercice x ON x.annee=s.annee
+        WHERE x.cloture_le IS NOT NULL ORDER BY 1, 2""",
+    ):
+        a, n, c = r["annee"], r["n"], copros.get(r["n"])
+        if a < depuis or not c or not c["dossier"]:
+            continue
+        titre, q = f"Répartition des charges {a}", dict(annee=str(a), copro=n)
+        fichier = f"{courriers.nom_operation(titre)}_{n}.pdf"
+        ajouter(
+            f"repartition:{n}:{a}",
+            c["nom_complet"],
+            titre,
+            f"{PRIVE}/{c['dossier']}/{a}/{fichier}",
+            fixe=True,
+            doc="repartition",
+            q=q,
+            prive=n,
+            source=courriers.original(
+                db, q | dict(genre="repartition"), fichier, f"{courriers.nom_fichier(titre)}_{n}.pdf"
+            ),
         )
     return docs, copros, problemes
 
@@ -377,19 +429,24 @@ def comparer(db, rendre):
         if not d["choisi"]:
             d["etat"] = "non"
             continue
-        if "doc" in d:
+        f, la = faits.get(d["cle"]), bool(racine) and os.path.isfile(_absolu(racine, d["chemin"]))
+        if d.get("source"):  # le courrier envoyé, tel quel
+            with open(d["source"], "rb") as x:
+                d["empreinte"] = hashlib.sha256(x.read()).hexdigest()
+        elif f and la and f["empreinte"] and d.get("doc") == "relance":
+            d["empreinte"] = f["empreinte"]  # déjà en ligne : un règlement reçu depuis ne change pas un ancien courrier
+        elif "doc" in d:
             try:
                 d["empreinte"] = _signature(rendre(db, d["doc"], d["q"]))
             except Erreur as e:
                 d["etat"], d["note"] = "bloque", str(e)
                 continue
-        f, la = faits.get(d["cle"]), bool(racine) and os.path.isfile(_absolu(racine, d["chemin"]))
         # Le fichier est le nôtre s'il est à sa place connue, ou si l'utilisateur a renommé le dossier.
         notre = f and (f["chemin"] == d["chemin"] or not os.path.isfile(_absolu(racine, f["chemin"])))
         if la and not notre:
-            d["etat"], d["note"] = (
-                "bloque",
-                "Un fichier du même nom, qui ne vient pas de BénéSyndic, est déjà en place : il est gardé.",
+            d["etat"], d["remplacer"] = "bloque", True
+            d["note"] = (
+                "Un fichier du même nom, que BénéSyndic n'a pas rangé, est déjà dans le dossier : il est gardé. Cliquez sur « Remplacer » pour y mettre le document à jour."
             )
         elif not la:
             d["etat"] = "creer"
@@ -403,12 +460,20 @@ def comparer(db, rendre):
             return d["etat"] == "bloque" or (
                 d["choisi"] and (f["chemin"] == d["chemin"] or not os.path.isfile(_absolu(racine, f["chemin"])))
             )
-        num = f["cle"].split(":")[1] if f["cle"].startswith("appel:") else None
-        # Un ancien copropriétaire garde ses propres appels, et un dossier privé douteux n'est pas touché.
+        num = f["cle"].split(":")[1] if f["cle"].startswith(("appel:", "relance:", "repartition:")) else None
+        # Un ancien copropriétaire garde ses propres courriers, et un dossier privé douteux n'est pas touché.
         return num is not None and not (num in copros and copros[num]["dossier"])
 
     retirer = [f for f in faits.values() if not garder(f)]
     return dict(racine=racine, depuis=depuis, docs=docs, copros=copros, problemes=problemes, retirer=retirer)
+
+
+def remplacer(db, cle, rendre):
+    """L'utilisateur accepte que l'application remplace, à la prochaine mise à jour, un fichier qu'elle n'a pas rangé."""
+    d = next((d for d in comparer(db, rendre)["docs"] if d["cle"] == cle and d.get("remplacer")), None)
+    if not d:
+        raise Erreur("Ce document n'est plus bloqué : rechargez la page.")
+    db.execute("INSERT OR REPLACE INTO extranet VALUES(?,?,'',?)", (cle, d["chemin"], m.aujourdhui()))
 
 
 # --- Rangement --------------------------------------------------------------------
@@ -450,10 +515,13 @@ def ranger(db, rendre, imprimer, maximum=6):
                 pass
             db.execute("DELETE FROM extranet WHERE cle=?", (f["cle"],))
         a_faire = [d for d in e["docs"] if d["etat"] in ("creer", "refaire")]
-        copies, pdf = [d for d in a_faire if "facture" in d], [d for d in a_faire if "doc" in d]
+        copies = [d for d in a_faire if "facture" in d or d.get("source")]
+        pdf = [d for d in a_faire if d not in copies]
         manquantes = 0
         for d in copies:
-            source = factures.emplacement(un(db, "SELECT fichier FROM facture WHERE id=?", d["facture"]))
+            source = d.get("source") or factures.emplacement(
+                un(db, "SELECT fichier FROM facture WHERE id=?", d["facture"])
+            )
             if source:
                 _deposer(db, racine, d, source)
             else:
@@ -559,7 +627,24 @@ def etat(db, rendre):
         proposition=e.get("proposition", ""),
         depuis=e["depuis"],
         docs=[
-            {k: d.get(k) for k in ("cle", "groupe", "titre", "choisi", "note", "etat", "doc", "q", "facture", "prive")}
+            {
+                k: d.get(k)
+                for k in (
+                    "cle",
+                    "groupe",
+                    "titre",
+                    "choisi",
+                    "note",
+                    "etat",
+                    "doc",
+                    "q",
+                    "facture",
+                    "prive",
+                    "remplacer",
+                    "fixe",
+                )
+            }
+            | dict(original=bool(d.get("source")))
             for d in e["docs"]
         ],
         retirer=[f["chemin"] for f in e["retirer"]],

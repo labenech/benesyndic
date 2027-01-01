@@ -495,6 +495,7 @@ ATTACHEES = [  # ce qui n'a plus de sens quand toute la pièce est supprimée : 
     ("releve_lien", "ecriture IN ({ids})", "le rapprochement avec la banque"),
     ("arrondi", "ecriture IN ({ids})", "la mention « arrondi soldé »"),
     ("transfert", "ecriture IN ({ids})", "la mention « différence passée à l'acquéreur »"),
+    ("avance_vente", "ecriture IN ({ids})", "la mention « avance remboursée par le syndicat » de la vente"),
     ("facture_eau", "ecriture IN ({ids})", "les m³ et l'abonnement de cette facture d'eau"),
     ("regularisation", "ecriture IN ({ids})", "la mention « sans opération bancaire »"),
     (

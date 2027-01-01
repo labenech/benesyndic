@@ -217,7 +217,15 @@ def envoyer_mail(d):
         erreur, refus, suite = None, [], {}
         try:
             refus = courriel.envoyer(
-                p, p.get("smtp_secret"), a, objet + (" (essai)" if d.get("essai") else ""), message, pieces, suite
+                p,
+                p.get("smtp_secret"),
+                a,
+                objet + (" (essai)" if d.get("essai") else ""),
+                message,
+                pieces,
+                suite,
+                lecture=bool(d.get("accuse_lecture")),
+                distribution=bool(d.get("accuse_distribution")),
             )
         except Erreur as e:
             erreur = str(e)
@@ -229,9 +237,10 @@ def envoyer_mail(d):
                     "INSERT INTO envoi(date,document,coproprietaire,destinataires,objet,erreur) VALUES(?,?,?,?,?,?)",
                     (time.strftime("%Y-%m-%d %H:%M"), lot["titre"], num, ", ".join(a), objet, erreur),
                 )
+        avertissement = " ".join(suite.values())
         if erreur:
-            raise Erreur(f"{erreur} {suite['copie']}" if suite.get("copie") else erreur)
-        return dict(destinataires=a, avertissement=suite.get("copie", ""))
+            raise Erreur(f"{erreur} {avertissement}".strip())
+        return dict(destinataires=a, avertissement=avertissement)
 
 
 def essai_mail(d):

@@ -1,12 +1,17 @@
 """Relevés d'eau et répartition."""
 
+import os
+import tempfile
+
 from commun import Copropriete  # isort: skip  (en premier : il indique où est l'application)
 
 import assemblee
+import base
+import courriers
 import creation
 import documents
 import metier as m
-from web import exercices, lectures, reglages, saisies
+from web import catalogue, exercices, lectures, reglages, saisies
 
 
 class TestEau(Copropriete):
@@ -16,6 +21,66 @@ class TestEau(Copropriete):
         db.execute("INSERT INTO tantieme VALUES(1,199,12)")
         self.assertNotIn("Eau", documents.tantiemes(db))
         self.assertRaises(m.Erreur, assemblee.creer, db, dict(date="2030-07-01", cle=199))
+
+    def test_index_au_fur_et_a_mesure(self):
+        """Un index se garde sans les autres ni la facture ; les écritures attendent que tout soit validé."""
+        db, api = self.db, lambda: lectures.api_eau(self.db, dict(annee=2030))
+        db.execute("INSERT INTO compte(numero,libelle) VALUES('602000','x')")
+        ex = db.execute("SELECT * FROM exercice WHERE annee=2030").fetchone()
+        noter = lambda lot, ancien, nouveau: exercices.post_index_eau(
+            db, dict(annee=2030, lot=lot, ancien=ancien, nouveau=nouveau)
+        )
+        self.assertEqual(m.manque_eau(db, ex), "")  # eau commune
+        for lot in (1, 2, 3):
+            exercices.post_compteur_eau(db, dict(lot=lot, present=True))
+        exercices.post_compteur_eau(db, dict(lot=3, present=False))
+        self.assertEqual(m.lots_compteurs(db), [1, 2])
+        self.assertIn("aucun compteur", m.manque_eau(db, ex))
+        self.assertRaises(m.Erreur, noter, 3, 0, 5)
+        noter(1, 0, 10)
+        noter(2, 5, None)
+        self.assertEqual([(r["lot"], r["ancien"], r["nouveau"]) for r in api()["releves"]], [(1, 0, 10), (2, 5, None)])
+        self.assertEqual(m.manque_eau(db, ex), "la facture d'eau n'est pas enregistrée et il manque le relevé du lot 2")
+        m.virement(db, "2030-05-01", "AC", "Eau", "601000", "400001", 3000, 1)
+        noter(2, 5, 25)
+        self.assertEqual((api()["valide"], m.manque_eau(db, ex)[:9]), (False, "validez l"))
+        self.assertRaises(m.Erreur, exercices.post_eau_ecritures, db, dict(annee=2030))
+        rs = [dict(lot=1, ancien=0, nouveau=10), dict(lot=2, ancien=5, nouveau=25)]
+        m.enregistrer_eau(db, 2030, rs, {})
+        self.assertEqual((api()["valide"], m.manque_eau(db, ex)), (True, "validez les écritures"))
+        noter(2, 5, 26)  # correction après la validation : il faut valider à nouveau
+        self.assertEqual((api()["valide"], api()["releves"][1]["nouveau"]), (False, 26))
+        self.assertRaises(m.Erreur, exercices.post_eau_ecritures, db, dict(annee=2030))
+        m.enregistrer_eau(db, 2030, rs, {})
+        exercices.post_compteur_eau(db, dict(lot=3, present=True))  # un compteur de plus
+        self.assertEqual((api()["valide"], [r["lot"] for r in api()["releves"]]), (False, [1, 2, 3]))
+        exercices.post_compteur_eau(db, dict(lot=3, present=False))
+        exercices.post_eau_ecritures(db, dict(annee=2030))
+        self.assertEqual(m.manque_eau(db, ex), "")
+        self.assertRaises(m.Erreur, noter, 1, 0, 11)
+
+    def test_pdf_de_la_repartition(self):
+        """Créé une fois, puis mis de côté si les écritures sont annulées."""
+        avant, tmp = base.DONNEES, tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.addCleanup(setattr, base, "DONNEES", avant)
+        base.DONNEES, db, faits = tmp.name, self.db, []
+
+        def imprimer(pieces):
+            for f, doc, q in pieces:
+                faits.append(f)
+                with open(f, "w", encoding="utf-8") as x:
+                    x.write(catalogue.document(db, doc, q) + "%%EOF")
+
+        creer = lambda: courriers.creer_eau(db, dict(annee=2030), catalogue.document, imprimer)
+        self.assertRaises(m.Erreur, creer)
+        m.virement(db, "2030-05-01", "AC", "Eau", "601000", "400001", 3000, 1)
+        self._eau(db, 2030, [dict(lot=1, ancien=0, nouveau=10), dict(lot=2, ancien=5, nouveau=25)])
+        self.assertEqual((creer(), creer(), len(faits)), (*[dict(fichier="repartitiondeleau_2030.pdf")] * 2, 1))
+        self.assertTrue(lectures.api_eau(db, dict(annee=2030))["pdf"])
+        exercices.post_eau_annuler(db, dict(annee=2030))
+        self.assertIsNone(courriers.pdf_eau(2030))
+        self.assertEqual(len(os.listdir(os.path.dirname(faits[0]))), 1)
 
     def test_eau_sans_facture_refusee(self):
         with self.assertRaises(m.Erreur):

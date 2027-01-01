@@ -69,6 +69,17 @@ class TestDocuments(Copropriete):
             self.assertIn(texte, page.replace("\u202f", " ").replace("\xa0", " "))
         self.assertEqual(db.execute("SELECT count(*) FROM carnet").fetchone()[0], 2)
 
+    def test_noms_des_courriers(self):
+        for titre, nom in (
+            ("Appel de fonds sur budget 2026-2", "appeldefondssurbudget_2026-2"),
+            ("Appel de fonds 2026-1 (budget et fonds de travaux)", "appeldefondsbudgetetfondsdetravaux_2026-1"),
+            ("Répartition des charges 2026", "repartitiondescharges_2026"),
+            ("Mise en demeure de payer du 30/12/2026", "miseendemeuredepayer_2026-12-30"),
+            ("Appel 1/2", "appel1-2"),
+            ("../2026", "courrier_2026"),
+        ):
+            self.assertEqual(courriers.nom_operation(titre), nom)
+
     def test_courriers(self):
         """Valider crée les PDF une seule fois ; un échec se reprend sans nouvelle écriture ; l'original est renvoyé tel quel."""
 
@@ -125,7 +136,7 @@ class TestDocuments(Copropriete):
             sorted(os.listdir(e["dossier"])),
             sorted([*set(faits), *[x for x in os.listdir(e["dossier"]) if x.endswith(".csv")]]),
         )
-        self.assertIn(courriers.TOUS, faits)
+        self.assertEqual(sorted(set(faits)), ["appel1.pdf", "appel1_1.pdf", "appel1_2.pdf", "appel1_3.pdf"])
         # Renvoyer : rien n'est refait, sauf le fichier disparu.
         envois.creer_courriers(d | dict(copro="2"))
         self.assertEqual(len(faits), 4)
@@ -133,6 +144,16 @@ class TestDocuments(Copropriete):
         envois.creer_courriers(d | dict(copro="2"))
         self.assertEqual(faits[4:], [faits[1]])
         self.assertTrue(etat()["complet"])
+        # Créés avant la version 2.2.10 : ils gardent leur nom, et rien n'est refait.
+        for avant_, nouveau in ((courriers.TOUS, "appel1.pdf"), ("Appel_1_1.pdf", "appel1_1.pdf")):
+            os.rename(os.path.join(e["dossier"], nouveau), os.path.join(e["dossier"], avant_))
+        n = len(faits)
+        envois.creer_courriers(d)
+        lot = catalogue.lot_de_documents(db, d)
+        self.assertEqual(
+            (len(faits), etat()["complet"], lot["tous"], lot["pieces"]["1"][0][0], lot["pieces"]["2"][0][0]),
+            (n, True, courriers.TOUS, "Appel_1_1.pdf", "appel1_2.pdf"),
+        )
         # Deux appels du même nom ne se mélangent pas.
         d2 = dict(genre="appel", id=budgets.post_appel(db, d0 | dict(date="2030-07-01"))["id"])
         db.commit()

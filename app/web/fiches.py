@@ -2,6 +2,7 @@
 
 import re
 
+import avances
 import base
 import courriel
 import creation
@@ -21,7 +22,7 @@ FICHES = {
             "nom2",
             "entree",
             "sortie",
-            "syndicat",
+            "occupation",
             "adresse1",
             "adresse2",
             "cp",
@@ -39,7 +40,10 @@ FICHES = {
     "carnet": ("id", ["rubrique", "objet", "prestataire", "debut", "fin", "notes", "decision", "montant"]),
 }
 
-
+# Pour information seulement : non renseigné, habite sur place, loue ses lots, ou les deux.
+OCCUPATIONS = ("", "habite", "loue", "mixte")
+# À la place d'un numéro de copropriétaire, dans une vente ou un nouveau lot.
+SYNDICAT = "syndicat"
 OBLIGATOIRE = {"coproprietaire": "nom", "fournisseur": "nom", "compte": "libelle", "cle": "libelle", "carnet": "objet"}
 
 
@@ -52,8 +56,11 @@ def _verifier_copro(db, v, ident):
         raise Erreur("Pour deux noms différents, choisissez une civilité par personne, par exemple M. puis Mme.")
     if v.get("civilite2") and not v.get("nom2"):
         raise Erreur("Indiquez le nom de la seconde personne, ou effacez sa civilité.")
-    if "syndicat" in v:
-        v["syndicat"] = int(str(v["syndicat"]) == "1")
+    if "occupation" in v:
+        if v["occupation"] not in OCCUPATIONS:
+            raise Erreur("Occupation inconnue.")
+        if ident is not None and un(db, "SELECT syndicat FROM coproprietaire WHERE numero=?", ident):
+            v["occupation"] = ""
     for k in ("entree", "sortie"):
         if v.get(k):
             m.date_valide(v[k])
@@ -119,7 +126,7 @@ def post_fiche(db, d):
         n = db.execute(f"UPDATE {t} SET {','.join(k + '=?' for k in v)} WHERE {cle}=?", (*v.values(), ident)).rowcount
         if not n:
             raise Erreur("Fiche introuvable.")
-        if "nom" in v:
+        if "nom" in v or "nom2" in v:
             nom = "nom_complet" if t == "coproprietaire" else "nom"
             db.execute(
                 f"UPDATE compte SET libelle=(SELECT {nom} FROM {t} WHERE {cle}=?) WHERE numero=(SELECT compte FROM {t} WHERE {cle}=?)",
@@ -203,19 +210,40 @@ def post_lot(db, d):
     n = entier(d["numero"], "numéro de lot")
     if n <= 0 or un(db, "SELECT 1 FROM lot WHERE numero=?", n):
         raise Erreur("Ce numéro de lot est invalide ou déjà utilisé.")
-    db.execute("INSERT INTO lot(numero,coproprietaire) VALUES(?,?)", (n, d["coproprietaire"]))
+    db.execute("INSERT INTO lot(numero,coproprietaire) VALUES(?,?)", (n, _proprietaire(db, d["coproprietaire"])))
+
+
+def _proprietaire(db, numero):
+    """Le numéro choisi, ou celui de la fiche du syndicat des copropriétaires, créée la première fois.
+
+    Ses lots ne sont ni appelés ni comptés dans les votes.
+    """
+    if numero != SYNDICAT:
+        return numero
+    fiche = un(db, "SELECT numero FROM coproprietaire WHERE syndicat ORDER BY sortie<>'', numero")
+    if not fiche:
+        nom = dict(nom="Syndicat des copropriétaires")
+        fiche = post_fiche(db, dict(table="coproprietaire", valeurs=nom))["id"]
+        db.execute("UPDATE coproprietaire SET syndicat=1 WHERE numero=?", (fiche,))
+    return fiche
 
 
 def post_vente(db, d):
-    m.vendre_lot(db, d["lot"], d["acquereur"], d["date"])
+    m.vendre_lot(db, d["lot"], _proprietaire(db, d["acquereur"]), d["date"])
+    if d.get("avance") == "syndicat":
+        avances.rembourser(db, un(db, "SELECT max(id) FROM mutation"))
 
 
 def post_annuler_vente(db, d):
+    avances.annuler_remboursement(db, int(d["id"]))
     m.annuler_vente(db, int(d["id"]))
 
 
 def post_date_vente(db, d):
+    par_le_syndicat = avances.annuler_remboursement(db, int(d["id"]))
     m.corriger_date_vente(db, int(d["id"]), d["date"])
+    if par_le_syndicat:
+        avances.rembourser(db, int(d["id"]))
 
 
 def post_proposition(db, d):

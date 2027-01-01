@@ -2,7 +2,7 @@
 import {$, champs, page, sur} from "../outils/ecran.js";
 import {afficher, enQuittant, enregistrer} from "../outils/navigation.js";
 import {brut, centimes, eur, fr, h, html, vide} from "../outils/texte.js";
-import {champ, choix, message, options, tableau, tdMontant, titre} from "../outils/composants.js";
+import {champ, choix, message, options, tableau, tdMontant, titre, zone} from "../outils/composants.js";
 import {clesActives, nomCompte, nomCopro, S, vraiesCles} from "../outils/etat.js";
 import {doc, lire} from "../outils/serveur.js";
 
@@ -164,6 +164,10 @@ function aideQuiPaie() {
         Appel sur budget déjà exigible le jour de la vente : le vendeur, en entier. Un partage du trimestre ne concerne
         que le vendeur et l'acquéreur.
       </li>
+      <li>
+        Avance de trésorerie : l'acheteur la rembourse au vendeur, directement ou par le syndicat, selon votre choix
+        dans l'état daté.
+      </li>
       <li>Appel hors budget, comme des travaux votés : celui qui est copropriétaire à la date d'exigibilité.</li>
       <li>
         Différence de fin d'année entre charges et provisions : celui qui est copropriétaire le jour où l'assemblée
@@ -174,28 +178,63 @@ function aideQuiPaie() {
   </div>`;
 }
 
-function blocDocuments() {
+const LONG = 'maxlength="1000"',
+  OUI_NON = [
+    ["oui", "Oui"],
+    ["non", "Non"],
+  ];
+
+function blocDocuments({carnet: C}) {
   return html`<div class="bloc">
     <h2>Documents pour la vente</h2>
+    <p class="sous">
+      Les assurances, les travaux votés et la fibre optique sont repris du
+      <a href="#carnet">carnet d'entretien</a> : corrigez-les là-bas pour les ventes suivantes.
+    </p>
+    ${C.depassees.length ? message(`Échéance dépassée dans le carnet d'entretien : ${h(C.depassees.join(", "))}. Elle n'est pas écrite dans l'état daté. Mettez-la à jour si le contrat a été renouvelé.`) : ""}
     <form id="doc">
-      <label class="plein"
-        >Travaux votés et non encore appelés (facultatif)<textarea
-          name="travaux"
-          rows="3"
-          maxlength="1000"
-        ></textarea></label
-      ><label class="plein"
-        >Procédures en cours, pour l'état daté (facultatif)<textarea
-          name="procedures"
-          rows="3"
-          maxlength="1000"
-        ></textarea></label
-      ><button value="pre">Pré-état daté</button><button value="etat">État daté</button>
+      ${zone("travaux", "Travaux votés et non encore appelés", C.travaux, 3, LONG)}
+      ${zone("procedures", "Procédures en cours, leur objet et leur état", "", 3, LONG)}
+      <label class="case"><input type="checkbox" name="sans_travaux" value="1" />Aucuns travaux votés à appeler</label
+      ><label class="case"><input type="checkbox" name="sans_procedure" value="1" />Aucune procédure en cours</label>
+      ${choix(
+        "avance",
+        "Remboursement de l'avance de trésorerie",
+        options([
+          ["direct", "Entre acheteur et vendeur"],
+          ["syndicat", "Par le syndicat, qui la réclame à l'acheteur"],
+        ]),
+      )}
+      <p class="sous plein" style="flex-basis: 100%">Pour l'état daté et le certificat (facultatif) :</p>
+      ${zone("notaire", "Office notarial et référence du dossier", "", 3, LONG)}
+      ${zone("assurance", "Assurance de l'immeuble (compagnie, n° de police)", C.assurance, 3, LONG)}
+      ${choix(
+        "mutation",
+        "Nature de la vente",
+        options([
+          ["onereux", "À titre onéreux"],
+          ["gratuit", "À titre gratuit"],
+        ]),
+        "",
+        "court",
+      )}
+      ${champ("frais", "Frais de l'état daté (€)", "", 'inputmode="decimal"', "court")}
+      ${choix("assemblee", "Assemblée depuis le compromis", options(OUI_NON, "", "À compléter"), "", "court")}
+      ${choix("fibre", "Fibre optique dans l'immeuble", options(OUI_NON, C.fibre, "À compléter"), "", "court")}
+      <label class="case plein"
+        ><input type="checkbox" name="carnet" value="1" ${C.lignes ? "checked" : ""} />Joindre les renseignements du
+        carnet d'entretien (équipements, contrats, diagnostics, travaux)</label
+      >
+      <div class="actions plein">
+        <button value="pre">Pré-état daté</button><button value="etat">État daté</button
+        ><button value="certificat">Certificat de l'article 20</button>
+      </div>
     </form>
     <p class="sous">
       Le pré-état daté sert avant la promesse de vente et peut être établi par le vendeur. L'état daté est demandé par
-      le notaire avant l'acte. Relisez-les : les travaux votés, les procédures et les lignes « À compléter » ne viennent
-      pas de la comptabilité.
+      le notaire avant l'acte. Le certificat dit si le vendeur est à jour : il n'est valable qu'un mois. Relisez-les :
+      ces textes et les lignes « À compléter » ne viennent pas de la comptabilité, et rien de ce que vous écrivez ici
+      n'est enregistré.
     </p>
     <details>
       <summary>Pièces à joindre à une promesse de vente</summary>
@@ -245,7 +284,7 @@ export async function pageEtatDate() {
     blocAvances(vue),
     aideDette(),
     aideQuiPaie(),
-    blocDocuments(),
+    blocDocuments(R),
   ].join("");
   const vendus = () => {
     P.forEach((x, i) => {

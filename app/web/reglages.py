@@ -12,6 +12,7 @@ import extranet
 import metier as m
 import secours
 from metier import Erreur, un
+from web.catalogue import document
 from web.commun import ANCIEN_LANCEUR, entier
 
 
@@ -94,6 +95,10 @@ def post_extranet_reglages(db, d):
 def post_extranet_choix(db, d):
     for cle in d["cles"]:
         extranet.choisir(db, cle, d["valeur"])
+
+
+def post_extranet_remplacer(db, d):
+    extranet.remplacer(db, d["cle"], document)
 
 
 def post_extranet_partage(db, d):

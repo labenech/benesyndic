@@ -69,7 +69,7 @@ class TestVentes(Copropriete):
         m.valider_appel(db, "2030-01-01", "budget", "A1", "701001")
         m.virement(db, "2030-02-01", "BQ", "Règlement", "512100", "452", 1000)
         r = etat_date.calculer(db, [2], "2030-06-15")
-        self.assertEqual((sum(r["du"].values()), r["du"]["provisions exigibles du budget prévisionnel"]), (2333, 2333))
+        self.assertEqual((sum(r["du"].values()), r["du"]["budget"]), (2333, 2333))
         self.assertEqual([(x["date"], x["montant"]) for x in r["a_venir"]], [("2030-07-01", 3333)])
         self.assertEqual(r["impayes"], 3334 + 2333 + 3333)
         self.assertRaises(m.Erreur, etat_date.calculer, db, [1, 2], "2030-06-15")
@@ -80,6 +80,20 @@ class TestVentes(Copropriete):
             self.assertIn("Toiture &lt;b&gt;", page)
             self.assertIn("50,00", page)
             self.assertNotIn("le reste sur", page)
+        # État daté du notaire : frais ajoutés, vendeur débiteur puis à jour.
+        rendre = lambda **q: catalogue.document(db, "etat-date", dict(lots="2", date="2030-06-15") | q)
+        page = rendre(nature="etat", frais="150", sans_procedure="1", fibre="oui")
+        self.assertIn('Total A</td><td class="n">173,33</td>', page)
+        self.assertRegex(page, "procédures en cours \\? ☐ oui &nbsp; ☒ non")
+        self.assertIn('(D. art. 5, 1° f)</td><td class="n">Néant', page)
+        self.assertRaises(m.Erreur, rendre, nature="etat", frais="abc")
+        self.assertRegex(rendre(nature="certificat"), "n'est pas libre</b>(.|\n)*23,33 €")
+        m.virement(db, "2030-06-10", "BQ", "Solde", "512100", "452", 2333)
+        self.assertIn("est libre</b>", rendre(nature="certificat"))
+        # Un emprunt dans la comptabilité : sa part par lot n'est pas connue.
+        db.execute("INSERT INTO compte(numero,libelle) VALUES('164000','Emprunt')")
+        m.virement(db, "2030-06-11", "OD", "Emprunt", "512100", "164000", 5000)
+        self.assertRegex(rendre(nature="etat"), '1° f\\)</td><td class="n">À compléter')
         # Un appel sur le compte d'avances ajoute la part de chaque lot ; l'annuler la retire.
         a = m.valider_appel(db, "2030-06-01", "autre", "Avance", "103100", [dict(cle=1, montant=3000)])
         par_lot = lambda date="2030-06-15": avances.etat(db, date)
@@ -108,6 +122,80 @@ class TestVentes(Copropriete):
         m.vendre_lot(db, 3, "4", "2030-06-10")
         parts = {x["compte"]: x for x in etat_date.parts_par_lot(db, "2030-06-15")}
         self.assertEqual((parts["103100"]["lots"][3], parts["105000"]["lots"]), (2000, {1: 1500, 2: 1500}))
+
+    def test_lot_du_syndicat(self):
+        """La fiche du syndicat se crée à la vente, et reste celle du syndicat quand on la modifie."""
+        from web import fiches
+
+        db = self.db
+        fiches.post_vente(db, dict(lot=3, acquereur="syndicat", date="2030-06-10"))
+        lire = lambda k: db.execute(f"SELECT {k} FROM coproprietaire WHERE syndicat").fetchall()
+        numero = lire("numero")[0][0]
+        self.assertEqual(m.proprietaires(db, "2030-06-11")[3], numero)
+        fiches.post_lot(db, dict(numero=9, coproprietaire="syndicat"))
+        modifier = lambda n, **v: fiches.post_fiche(db, dict(table="coproprietaire", id=n, valeurs=v))
+        modifier(numero, nom="Syndicat", syndicat="0", occupation="loue")
+        self.assertEqual([tuple(x) for x in lire("nom, occupation")], [("Syndicat", "")])
+        modifier("1", occupation="loue", syndicat="1")
+        self.assertEqual(len(lire("numero")), 1)
+        self.assertEqual(db.execute("SELECT occupation FROM coproprietaire WHERE numero='1'").fetchone()[0], "loue")
+        self.assertRaises(m.Erreur, modifier, "1", occupation="autre")
+
+    def test_avance_a_la_vente(self):
+        """Par défaut, aucune écriture. Par le syndicat : le vendeur est crédité, l'acquéreur débité, et tout s'annule."""
+        from web import fiches
+
+        db = self.db
+        db.execute("INSERT INTO compte(numero,libelle) VALUES('103100','Avances')")
+        m.virement(db, "2030-01-01", "OD", "Avance", "512100", "103100", 6000)
+        avances.enregistrer(db, "2030-01-01", {1: 1000, 2: 2000, 3: 3000})
+        soldes = lambda: tuple(m.solde(db, c) for c in ("453", "452", "103100"))
+        vendre = lambda **v: fiches.post_vente(db, dict(lot=3, acquereur="2", date="2030-06-10") | v)
+        vente = lambda: lectures.lignes(db, "SELECT max(id) id FROM mutation")[0]["id"]
+        vendre()
+        self.assertEqual(soldes(), (0, 0, -6000))
+        fiches.post_annuler_vente(db, dict(id=vente()))
+        vendre(avance="syndicat")
+        self.assertEqual(soldes(), (-3000, 3000, -6000))
+        self.assertEqual(avances.etat(db, "2030-06-15")["ecart"], 0)
+        fiches.post_date_vente(db, dict(id=vente(), date="2030-06-12"))
+        self.assertEqual((soldes(), m.solde(db, "452", "2030-06-11")), ((-3000, 3000, -6000), 0))
+        fiches.post_annuler_vente(db, dict(id=vente()))
+        self.assertEqual((soldes(), m.proprietaires(db, "2030-06-15")[3]), ((0, 0, -6000), "3"))
+        self.assertRaises(m.Erreur, vendre, avance="syndicat", acquereur="syndicat")
+        etat = lambda **q: catalogue.document(db, "etat-date", dict(lots="2", date="2030-06-15", nature="etat") | q)
+        self.assertRegex(etat(), 'réserve \\(D. art. 5, 2° a, et 35, 1°\\)</td><td class="n">Entre les parties')
+        self.assertIn('Total A + B + C</td><td class="n">0,00', etat())
+        self.assertIn('Total A + B + C</td><td class="n">20,00', etat(avance="syndicat"))
+
+    def test_etat_date_repris_du_carnet(self):
+        """Assurances, travaux votés et fibre viennent du carnet. Le nom du syndic et le conseil n'en sortent pas."""
+        db = self.db
+        db.executemany(
+            "INSERT INTO carnet(rubrique,objet,prestataire,debut,fin,notes,decision,montant) VALUES(?,?,?,?,?,?,?,?)",
+            [
+                ("Contrat", "Multirisque", "Compagnie Exemple\n1 rue Haute", "", "2020-01-01", "ABC123", "", 0),
+                ("Contrat", "Ménage", "Balai Exemple", "", "", "", "", 0),
+                ("Équipement", "Fibre optique", "", "", "", "Oui, en 2019", "", 0),
+                ("Travaux prévus", "Toiture", "", "2031", "", "", "2030-03-01", 100000),
+                ("Travaux prévus", "Façade", "", "2035", "", "", "", 0),
+                ("Diagnostic", "Amiante <x>", "", "2003-01-01", "", "Rien", "", 0),
+                ("Conseil syndical", "NOMDUCONSEIL", "", "", "", "", "", 0),
+                ("Information", "NOTELIBRE", "", "", "", "", "", 0),
+            ],
+        )
+        db.execute("INSERT INTO parametre VALUES('carnet_syndic_nom','NOMDUSYNDIC')")
+        repris = etat_date.depuis_carnet(db)
+        self.assertEqual(repris["assurance"], "Multirisque : Compagnie Exemple, 1 rue Haute, n° ABC123")
+        self.assertEqual(repris["travaux"], "Toiture, vote du 01/03/2030, année prévue : 2031, coût estimé 1 000,00 €")
+        self.assertEqual((repris["fibre"], repris["depassees"]), ("oui", ["Multirisque (01/01/2020)"]))
+        for nature in ("pre", "etat"):
+            q = dict(lots="2", date="2030-06-15", nature=nature)
+            html = catalogue.document(db, "etat-date", q | dict(carnet="1"))
+            for texte in ("Balai Exemple", "Amiante &lt;x&gt;", "Toiture"):
+                self.assertIn(texte, html)
+            self.assertNotRegex(html, "NOMDU|NOTELIBRE")
+            self.assertNotIn("Balai Exemple", catalogue.document(db, "etat-date", q))
 
     def test_vente_avant_l_assemblee(self):
         """La différence de charges va à celui qui est copropriétaire le jour de l'assemblée, jamais les impayés du vendeur."""
