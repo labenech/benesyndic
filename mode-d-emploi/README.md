@@ -1,6 +1,6 @@
 # Mode d'emploi de BénéSyndic
 
-*Version 2.2.10 de l'application*
+*Version 2.2.11 de l'application*
 
 BénéSyndic aide un syndic bénévole à tenir une petite copropriété : appels de fonds, factures, banque, relances, eau, comptes de fin d'année, assemblée générale. Ce mode d'emploi suit l'ordre dans lequel vous ferez les choses. Il ne suppose aucune connaissance en comptabilité.
 

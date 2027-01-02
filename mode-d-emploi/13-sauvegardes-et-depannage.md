@@ -63,8 +63,9 @@ Tout est dans `Syndic\donnees\coproprietes\1` pour votre première copropriété
 | Une suppression est refusée | L'opération est rapprochée. Cliquez d'abord sur **Défaire** dans **Rapprochement bancaire** |
 | Le fournisseur n'est pas dans la liste | Créez-le dans la page **Fournisseurs** |
 | La page **Relevés d'eau** a disparu du menu | Choisissez **Compteurs individuels** dans **Clés de répartition** (chapitre 7.1) |
-| Les cases des m³ manquent sur une facture d'eau | Déclarez les compteurs dans **Relevés d'eau** |
+| Les cases des m³ manquent sur une facture d'eau | Cochez **Compteur d'eau** pour les lots équipés dans **Lots et tantièmes** (chapitre 7.1) |
 | Des écritures restent « en attente du prochain relevé » | C'est normal : lisez le relevé suivant (chapitre 5.7) |
+| Un lot a été créé par erreur ou porte un mauvais numéro | Voyez le chapitre 2.4 |
 | Un essai de mail échoue | Vérifiez l'activation du SMTP (Free) ou le mot de passe d'application (Gmail) |
 
 ## 13.7 En dernier recours : Utilitaires

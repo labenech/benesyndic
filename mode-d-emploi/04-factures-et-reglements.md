@@ -38,7 +38,7 @@ Remplissez les mêmes cases sans choisir de PDF : date, fournisseur, nature, cl�
 
 Si vous répartissez l'eau avec des compteurs individuels, deux cases s'ajoutent quand la nature est **Eau** : les m³ facturés et la part d'abonnement. Remplissez-les tout de suite, elles serviront à la répartition (chapitre 7).
 
-> **Conseil.** Si vous ne voyez pas ces cases, vérifiez que le mode **Compteurs individuels** est choisi dans **Clés de répartition**, puis que les compteurs sont déclarés dans **Relevés d'eau** (chapitre 7.1). Sans compteurs individuels, leur absence est normale.
+> **Conseil.** Si vous ne voyez pas ces cases, vérifiez que le mode **Compteurs individuels** est choisi dans **Clés de répartition**, puis que les lots équipés sont cochés dans **Lots et tantièmes** (chapitre 7.1). Sans compteurs individuels, leur absence est normale.
 
 ## 4.4 Saisir le paiement d'une facture
 

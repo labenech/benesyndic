@@ -23,6 +23,7 @@ from web.lectures import export_csv
 from web.routes import BASE_ENTIERE, DIRECT, ECRITURE, LECTURE
 
 INCONNUE = "Cette copropriété n'existe pas sur ce PC. Revenez à l'accueil de BénéSyndic."
+AUTOMATIQUES = ("/favicon", "/apple-touch-icon", "/robots.txt", "/.well-known/")  # demandés par le navigateur lui-même
 LIMITE = 1 << 30  # octets : une sauvegarde complète, avec ses factures, passe largement
 HTML = "text/html; charset=utf-8"
 TYPES = {".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".html": "text/html"}
@@ -50,8 +51,11 @@ class Requete(BaseHTTPRequestHandler):
         )
         for k, v in ent.items():
             self.send_header(k.replace("_", "-"), v)
-        self.end_headers()
-        self.wfile.write(b)
+        try:
+            self.end_headers()
+            self.wfile.write(b)
+        except ConnectionError:  # le navigateur est parti sans attendre la réponse
+            self.close_connection = True
 
     def autorise(self):
         """Refuse les pages web tierces qui viseraient ce serveur local."""
@@ -86,6 +90,8 @@ class Requete(BaseHTTPRequestHandler):
     def do_GET(self):
         u = urllib.parse.urlsplit(self.path)
         q = dict(urllib.parse.parse_qsl(u.query))
+        if u.path.startswith(AUTOMATIQUES):
+            return self.repondre(404, dict(erreur="Introuvable."))
         self.executer(lambda: self.lire(self.copropriete(u.path), q), "/doc/" in u.path)
 
     def copropriete(self, chemin):

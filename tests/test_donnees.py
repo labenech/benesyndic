@@ -23,7 +23,7 @@ import releves
 import restauration
 import utilitaires
 from comptabilite import outils
-from web import evolution, lectures, requetes
+from web import commun, evolution, lectures, requetes
 
 
 class TestDonnees(Copropriete):
@@ -432,6 +432,24 @@ class TestDonnees(Copropriete):
             (c["a_expliquer"], [e["montant"] for p in c["points"] if not p.get("normal") for e in p["ecritures"]]),
             (900, [900]),
         )
+
+    def test_demandes_du_navigateur(self):
+        """Une icône demandée par le navigateur est « introuvable », et une connexion coupée n'affiche pas d'erreur."""
+        from unittest import mock
+
+        with tempfile.TemporaryDirectory() as d:
+            appel, arreter = self._serveur(d)
+            try:
+                for chemin in ("/favicon.ico", "/.well-known/appspecific/x.json"):
+                    self.assertEqual(appel(chemin), (404, dict(erreur="Introuvable.")))
+                self.assertIn("rechargez la page", appel("/api/ancienne")[1]["erreur"])
+            finally:
+                arreter()
+        r = object.__new__(requetes.Requete)
+        r.wfile = mock.Mock(**{"write.side_effect": ConnectionAbortedError})
+        r.request_version, r.requestline, r.headers = "HTTP/1.1", "", {"Host": f"127.0.0.1:{commun.PORT}"}
+        r.executer(lambda: r.copropriete("/api/ancienne"))
+        self.assertTrue(r.close_connection)
 
     def test_envoi_trop_volumineux(self):
         """Un envoi au-delà de la limite est refusé avec un message, sans être gardé en mémoire ni bloquer le serveur."""

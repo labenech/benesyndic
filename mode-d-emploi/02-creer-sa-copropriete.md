@@ -82,6 +82,27 @@ Un lot qui ne participe pas à une clé reste vide dans la colonne. Si toutes le
 
 Pour renommer une clé, en ajouter une ou changer leur ordre, ouvrez **Paramètres**, puis **Clés de répartition**. Une clé qui a déjà des tantièmes ne peut plus être supprimée, mais vous pouvez la désactiver.
 
+### Modifier un lot
+
+Modifiez directement les cases du tableau : chacune s'enregistre dès que vous en sortez. Un changement de tantièmes s'applique aux prochains appels et à la prochaine répartition des charges. Pour changer de propriétaire, utilisez **Enregistrer une vente** (chapitre 10.4).
+
+### Supprimer un lot créé par erreur
+
+C'est possible seulement si le lot n'a jamais servi : ni appel de fonds, ni répartition, ni relevé d'eau, ni vente.
+
+1. Page **Lots et tantièmes**, videz tous ses tantièmes, y compris dans les clés masquées, et décochez son **Compteur d'eau**.
+2. Ouvrez **Paramètres**, puis **Utilitaires**, et choisissez la table « lot ».
+3. Cliquez sur **Modifier** devant le lot, puis sur **Supprimer la ligne**.
+4. Lisez le contrôle affiché. Si aucune incohérence n'est signalée, confirmez avec **Supprimer cette ligne**. Sinon, cliquez sur **Ne rien changer** et reprenez à l'étape 1.
+
+Une copie des données est faite avant la suppression.
+
+### Corriger le numéro d'un lot
+
+Le numéro ne se modifie pas. Si le lot n'a jamais servi, ajoutez-le avec le bon numéro, remplissez ses cases, puis supprimez l'ancien comme ci-dessus.
+
+> **Attention.** Ne supprimez pas un lot qui a déjà servi et ne changez pas son numéro : ses anciens relevés d'eau et ses ventes ne le retrouveraient plus. Le contrôle affiché ne signale pas tous ces liens.
+
 ## 2.5 Saisir le budget voté
 
 Page **Budgets**. Le budget se saisit ligne par ligne, tel que l'assemblée l'a voté.

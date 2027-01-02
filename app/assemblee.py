@@ -174,6 +174,15 @@ HABITUEL = (
     "budget",
     "fonds",
 )
+# Mots qui font reconnaître un point classique dont l'intitulé a été écrit autrement.
+RECONNAITRE = {
+    "rapport": r"COMPTE RENDU DU CONSEIL",
+    "comptes": r"(APPROBATION|VERIFICATION) DES COMPTES",
+    "quitus": r"\bQUITUS\b",
+    "syndic": r"(DESIGNATION|ELECTION|RENOUVELLEMENT) DU SYNDIC\b",
+    "budget": r"BUDGET PREVISIONNEL",
+    "fonds": r"FONDS DE TRAVAUX",
+}
 # Questions souvent soumises par erreur à la majorité de l'article 24.
 CONSEILS = [
     (r"d[ée]l[ée]gation", "Une délégation de pouvoir"),
@@ -594,6 +603,78 @@ def modeles(db, annee):
     return [dict(code=c, titre=_remplir(t, v), majorite=j, texte=_remplir(x, v)) for c, t, j, x in MODELES]
 
 
+def _modeles_de(titre):
+    """Codes des modèles que couvre une question, d'après son intitulé, quelle que soit l'année.
+
+    Une question écrite autrement est reconnue à ses mots : « Budget prévisionnel et fonds de travaux » en couvre deux.
+    """
+    net = lambda t: " ".join(majuscules(t).replace("’", "'").split())
+    for code, t, _, _ in MODELES:
+        motif = re.sub(r"\\\{\w+\\\}", r"\\d{4}", re.escape(net(t)))
+        if t and re.fullmatch(motif.replace("…", ".*"), net(titre)):
+            return [code]
+    return [code for code, mots in RECONNAITRE.items() if re.search(mots, net(titre))]
+
+
+def points_classiques(db, annee, questions):
+    """Liste à cocher : les points classiques, avec ceux qui sont déjà à l'ordre du jour et ceux proposés d'avance.
+
+    Un intitulé à compléter, comme celui de travaux, peut servir plusieurs fois.
+    """
+    deja = {code for r in questions for code in _modeles_de(r["titre"])}
+    return [
+        dict(
+            code=x["code"],
+            titre=x["titre"],
+            majorite=x["majorite"],
+            present=x["code"] in deja and "…" not in x["titre"],
+            propose=not questions and x["code"] in HABITUEL,
+        )
+        for x in modeles(db, annee)
+        if x["code"] not in ("candidat", "libre")
+    ]
+
+
+def _questions(db, annee, codes):
+    """Questions tirées des modèles choisis, par code. L'élection du conseil est suivie d'un vote par membre noté au carnet."""
+    par = {x["code"]: x for x in modeles(db, annee)}
+    res = {code: [par[code]] for code in codes}
+    if "conseil" in res:
+        res["conseil"] += [
+            dict(
+                titre=CANDIDAT + nom, majorite="25", texte=f"L'assemblée élit {nom} membre du conseil syndical.", sous=1
+            )
+            for nom in _conseil(db)
+        ]
+    return res
+
+
+def ajouter_points(db, ident, codes):
+    """Ajoute les points classiques cochés, chacun à sa place habituelle. Les questions déjà là ne changent pas."""
+    a = _ouverte(db, ident)
+    actuelles = lignes(db, "SELECT * FROM resolution WHERE assemblee=? ORDER BY rang, id", ident)
+    libres = [x["code"] for x in points_classiques(db, a["annee"], actuelles) if not x["present"]]
+    choisis = [c for c in libres if c in codes]
+    if not choisis:
+        raise Erreur("Cochez au moins un point qui n'est pas déjà à l'ordre du jour.")
+    place = {code: i for i, (code, *_) in enumerate(MODELES)}
+    # Chaque groupe est une question suivie de ses votes séparés. Une question libre reste derrière celle qui la précède.
+    groupes = []
+    for r in actuelles:
+        if r["sous"] and groupes:
+            groupes[-1][1].append(r["id"])
+        else:
+            groupes.append((min((place[c] for c in _modeles_de(r["titre"])), default=None), [r["id"]]))
+    titres = {r["titre"] for r in actuelles}
+    for code, questions in _questions(db, a["annee"], choisis).items():
+        ids = [_inserer(db, ident, 0, q) for q in questions if not q.get("sous") or q["titre"] not in titres]
+        avant = [i for i, (p, _) in enumerate(groupes, 1) if p is not None and p <= place[code]]
+        groupes.insert(avant[-1] if avant else 0, (place[code], ids))
+    ordre = [i for _, ids in groupes for i in ids]
+    db.executemany("UPDATE resolution SET rang=? WHERE id=?", [(k, x) for k, x in enumerate(ordre, 1)])
+    return len(choisis)
+
+
 def _inserer(db, ident, rang, r):
     return db.execute(
         "INSERT INTO resolution(assemblee,rang,titre,texte,majorite,cle,sous) VALUES(?,?,?,?,?,?,?)",
@@ -681,24 +762,9 @@ def creer(db, d):
                 db, ident, i, r | {k: _annee_suivante(r[k], v["annee"] - ancienne["annee"]) for k in ("titre", "texte")}
             )
     elif source == "habituel":
-        par, rang = {x["code"]: x for x in modeles(db, v["annee"])}, 0
-        conseil = _conseil(db)
-        for code in HABITUEL:
-            rang += 1
-            _inserer(db, ident, rang, par[code])
-            for nom in conseil if code == "conseil" else []:
-                rang += 1
-                _inserer(
-                    db,
-                    ident,
-                    rang,
-                    dict(
-                        titre=CANDIDAT + nom,
-                        majorite="25",
-                        texte=f"L'assemblée élit {nom} membre du conseil syndical.",
-                        sous=1,
-                    ),
-                )
+        questions = sum(_questions(db, v["annee"], HABITUEL).values(), [])
+        for rang, r in enumerate(questions, 1):
+            _inserer(db, ident, rang, r)
     return ident
 
 

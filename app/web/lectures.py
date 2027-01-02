@@ -554,6 +554,7 @@ def api_assemblee(db, q):
     e = assemblee.etat(db, int(q["id"]))
     return e | dict(
         modeles=assemblee.modeles(db, e["assemblee"]["annee"]),
+        classiques=assemblee.points_classiques(db, e["assemblee"]["annee"], e["resolutions"]),
         pieces={k: v[0] for k, v in assemblee.PIECES.items()},
         majorites=assemblee.MAJORITES,
         modes=assemblee.MODES,
