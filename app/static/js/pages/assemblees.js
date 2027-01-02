@@ -69,7 +69,7 @@ async function pageListeAg() {
           ${choix("nature", "Nature", options(NATURES_AG, "annuelle"), "", "court")}
           ${choix("annee", "Exercice à approuver", oAnnees(new Date().getFullYear() - 1), "", "court")}
           ${choix("cle", "Tantièmes de vote", oCles(derniere?.cle ?? cleCourante()))}
-          ${choix("source", "Ordre du jour de départ", options([["habituel", "Questions habituelles d'une assemblée annuelle"], ...R.assemblees.map(a => [a.id, `Reprendre celui du ${fr(a.date)}`]), ["vide", "Vide"]], derniere?.id ?? "habituel"))}<button>
+          ${choix("source", "Ordre du jour de départ", options([["habituel", "Questions habituelles d'une assemblée annuelle"], ...R.assemblees.map(a => [a.id, `Reprendre celui du ${fr(a.date)}`]), ["vide", "Vide, pour cocher les points un par un"]], derniere?.id ?? "habituel"))}<button>
             Créer l'assemblée
           </button>
         </form>
@@ -205,8 +205,37 @@ function agPreparer(z, A, a, refaire) {
                   </div>
                 </div>`,
             )
-            .join("") || html`<p class="vide">Ajoutez une première question.</p>`
+            .join("") || html`<p class="vide">Cochez les points classiques ci-dessous, ou ajoutez une question.</p>`
         }
+      </div>
+      <div class="bloc" id="bloc-classiques">
+        <h2>Ajouter des points classiques</h2>
+        <p class="sous">
+          Cochez ceux à inclure. Chacun se range à sa place habituelle et reste modifiable. Complétez ensuite les « … »
+          des textes proposés.
+        </p>
+        <form id="classiques">
+          <div class="classiques plein">
+            ${A.classiques
+              .map(
+                x =>
+                  html`<label class="case"
+                    ><input
+                      type="checkbox"
+                      name="code"
+                      value="${x.code}"
+                      ${x.present || x.propose ? "checked" : ""}
+                      ${x.present ? "disabled" : ""}
+                    /><span
+                      >${h(x.titre)}
+                      <small>${x.present ? "déjà à l'ordre du jour" : h(A.majorites[x.majorite])}</small></span
+                    ></label
+                  >`,
+              )
+              .join("")}
+          </div>
+          <button>Ajouter les points cochés</button>
+        </form>
       </div>
       <div class="bloc" id="bloc-q">
         <h2>Ajouter une question</h2>
@@ -241,6 +270,10 @@ function agPreparer(z, A, a, refaire) {
           {scrutateurs} et {secrétaire} sont remplacés par les personnes désignées.
         </p>
       </div>` + agPoints(A);
+  sur("#classiques", "submit", async f => {
+    const r = await envoyer("points_classiques", {assemblee: a.id, codes: new FormData(f).getAll("code")});
+    await refaire(r.nombre > 1 ? `${r.nombre} points ajoutés.` : "Point ajouté.");
+  });
   let id = null;
   const f = $("#q"),
     E = f.elements;

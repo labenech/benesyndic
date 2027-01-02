@@ -24,7 +24,7 @@ et les documents que vous choisissez de mettre dans l'extranet.
 ### Chaque année
 
 - **Clôture et répartition des charges** : décompte de chaque copropriétaire, relevé des dépenses, annexes comptables 1 à 5 (la cinquième se complète à la main s'il y a des travaux en cours). Les petits arrondis sont soldés pour vous, après validation.
-- **Assemblée générale** : ordre du jour avec modèles de résolutions, convocation, pouvoirs, vote par correspondance, feuille de présence, calcul des majorités, procès-verbal et notification.
+- **Assemblée générale** : ordre du jour à partir de points classiques à cocher, clé de vote au choix pour chaque question, convocation, pouvoirs, vote par correspondance, feuille de présence, calcul des majorités, procès-verbal et notification.
 - **Budget et fonds de travaux** : budget prévisionnel et calendrier des appels, par trimestre ou selon vos dates.
 - **Eau** : compteurs relevés par le syndic, facture commune aux tantièmes ou abonnements individuels. Avec des compteurs, le prix du m³ et la part de chacun sont calculés. Les index se saisissent au fur et à mesure et le résultat est gardé en PDF.
 

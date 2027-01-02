@@ -34,6 +34,10 @@ def post_resolution(db, d):
     return dict(id=assemblee.enregistrer_resolution(db, d.get("id"), d.get("assemblee"), d["valeurs"]))
 
 
+def post_points_classiques(db, d):
+    return dict(nombre=assemblee.ajouter_points(db, d["assemblee"], d["codes"]))
+
+
 def post_resolution_deplacer(db, d):
     assemblee.deplacer_resolution(db, d["id"], entier(d["sens"], "sens"))
 

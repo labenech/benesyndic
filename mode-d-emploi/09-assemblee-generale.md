@@ -10,16 +10,41 @@ L'assemblée qui vote le budget doit se tenir dans les six mois qui suivent la f
 
 1. Dans **Nouvelle assemblée**, indiquez la date, l'heure, le lieu et la nature.
 2. Choisissez l'exercice à approuver et les tantièmes de vote, en général les charges générales.
-3. Choisissez l'ordre du jour de départ : les questions habituelles sont alors déjà écrites.
+3. Choisissez l'ordre du jour de départ :
+   - **Questions habituelles d'une assemblée annuelle** les ajoute toutes d'un coup ;
+   - **Vide, pour cocher les points un par un** vous laisse choisir dans la liste du chapitre 9.2 ;
+   - **Reprendre celui du…** repart d'une assemblée précédente, avec les années avancées.
 4. Cliquez sur **Créer l'assemblée**.
 
 ## 9.2 Ordre du jour
 
+### Cocher les points classiques
+
+Le bloc **Ajouter des points classiques** réunit les questions courantes : désignations, élection du conseil syndical, approbation des comptes, quitus, budget, fonds de travaux, travaux… Si l'ordre du jour est vide, celles d'une assemblée annuelle sont déjà cochées.
+
+![Les points classiques à cocher](images/ag-points.png)
+
+1. Cochez les points à inclure, décochez les autres.
+2. Cliquez sur **Ajouter les points cochés**. Chaque point se range à sa place habituelle, avec son texte et sa majorité.
+
+Vous pouvez y revenir plus tard : ce qui est déjà à l'ordre du jour est grisé, et ce que vous avez écrit ne change pas. Le budget et le fonds de travaux proposés sont ceux de l'année qui suit l'assemblée : 2028 pour une assemblée tenue en 2027.
+
+### Relire et compléter
+
 ![L'ordre du jour](images/ag-ordre-du-jour.png)
 
-1. Relisez chaque question, retirez celles qui ne vous concernent pas et remplacez les « … » par vos chiffres et vos noms.
-2. Ajoutez les questions des copropriétaires. Des modèles sont proposés, avec la majorité qui convient.
-3. Remettez les questions dans l'ordre voulu.
+1. Relisez chaque question et remplacez les « … » par vos chiffres et vos noms, avec **Modifier**. **Retirer** enlève une question.
+2. Ajoutez les questions des copropriétaires dans **Ajouter une question**, avec **Question libre** ou un modèle.
+3. Remettez les questions dans l'ordre voulu avec les flèches.
+
+### Choisir qui vote
+
+Chaque question a sa propre clé de vote, dans la liste **Votent** :
+
+- **Tous les copropriétaires** est le choix de départ. Chacun vote avec les tantièmes de vote choisis à la création de l'assemblée.
+- Une autre clé, par exemple celle d'un bâtiment, réserve la question aux copropriétaires qui y ont des tantièmes. La majorité se calcule alors sur ces seuls tantièmes.
+
+Pour une question déjà à l'ordre du jour, cliquez sur **Modifier**, choisissez la clé, puis cliquez sur **Enregistrer la question**. Vérifiez dans le règlement de copropriété quelles décisions sont réservées à un bâtiment.
 
 > **Conseil.** « Désignation du syndic » fait partie des questions habituelles. Complétez le nom et les dates du mandat, et joignez le projet de contrat à la convocation. Si votre mandat court encore, retirez la question.
 

@@ -47,6 +47,50 @@ class TestAssemblees(Copropriete):
         )
         self.assertEqual(ag.reperes([dict(sous=0) for _ in range(28)])[27]["repere"], "AB")
 
+    def test_points_classiques(self):
+        """Les points cochés se rangent à leur place, sans doublon et sans toucher aux questions déjà écrites."""
+        import assemblee as ag
+
+        db = self.db
+        a = ag.creer(db, dict(date="2030-06-30", cle=1, source="vide"))
+        liste = lambda: {x["code"]: x for x in ag.points_classiques(db, 2029, ag.etat(db, a)["resolutions"])}
+        titres = lambda: [r["titre"] for r in ag.etat(db, a)["resolutions"]]
+        self.assertEqual({c for c, x in liste().items() if x["propose"]}, set(ag.HABITUEL))
+        ag.ajouter_points(db, a, ["quitus", "president"])
+        ag.enregistrer_resolution(db, None, a, dict(titre="Question libre", texte="x", majorite="24"))
+        self.assertEqual(ag.ajouter_points(db, a, ["fonds", "budget", "comptes", "quitus", "entretien"]), 4)
+        attendu = [
+            "Désignation du président de séance",
+            "Approbation des comptes de l'exercice 2029",
+            "Quitus au syndic pour l'exercice 2029",
+            "Budget prévisionnel de l'exercice 2031",
+            "Fonds de travaux de l'exercice 2031",
+            "Travaux d'entretien : …",
+            "Question libre",
+        ]
+        self.assertEqual(titres(), attendu)
+        self.assertTrue(
+            liste()["budget"]["present"] and not liste()["entretien"]["present"]
+        )  # plusieurs travaux possibles
+        self.assertFalse(any(x["propose"] for x in liste().values()))
+        self.assertRaises(m.Erreur, ag.ajouter_points, db, a, ["budget"])
+        self.assertRaises(m.Erreur, ag.ajouter_points, db, a, ["inconnu"])
+        self.assertEqual(
+            [
+                ag._modeles_de(t)
+                for t in ("Budget prévisionnel et fonds de travaux 2031", "Vérification des comptes", "Autre")
+            ],
+            [["budget", "fonds"], ["comptes"], []],
+        )
+        # Un vote par membre du conseil noté au carnet, juste après la question
+        db.execute("INSERT INTO carnet(rubrique,objet) VALUES('Conseil syndical',?)", (ag.personnes(db)[0],))
+        ag.ajouter_points(db, a, ["conseil", "syndic"])
+        i = titres().index("Désignation du syndic")
+        self.assertEqual(
+            titres()[i + 1 : i + 3], ["Élection des membres du conseil syndical", ag.CANDIDAT + ag.personnes(db)[0]]
+        )
+        self.assertEqual(titres()[i - 1], attendu[2])
+
     def test_assemblee(self):
         """De la convocation au procès-verbal : voix, pouvoirs, vote par correspondance, amendement et second vote."""
         import assemblee as ag
